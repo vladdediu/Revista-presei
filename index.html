@@ -149,10 +149,11 @@ select{min-height:44px;font:16px var(--sans);padding:0 10px;border:1px solid var
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u);
-const S={ro:[],wo:[],list:[],cur:-1,read:new Set(),tts:null,rate:1};
-const P={state:'idle',key:'',tok:0};
+const S={ro:[],wo:[],list:[],cur:-1,read:new Set(),tts:null,rate:1,voice:''};
+const P={state:'idle',key:'',tok:0,engine:''};
 try{S.read=new Set(JSON.parse(localStorage.getItem('rp-read')||'[]'))}catch(e){}
 try{const r=parseFloat(localStorage.getItem('rp-rate'));if(r>=0.7&&r<=1.5)S.rate=r}catch(e){}
+try{S.voice=localStorage.getItem('rp-voice')||''}catch(e){}
 const saveRead=()=>{try{localStorage.setItem('rp-read',JSON.stringify([...S.read].slice(-400)))}catch(e){}};
 
 $('#today').textContent=new Intl.DateTimeFormat('ro-RO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
@@ -215,6 +216,7 @@ function openStory(i){
   <p class="meta">${world?'Lumea':'România'} · locul ${s.rank}${s.cat?' · '+esc(s.cat):''}${s.published?' · '+esc(ago(s.published)):''}</p>
   <h2 id="sh-title">${esc(s.title)}</h2>
   <div class="play"><button class="btn solid" data-play="st${i}" id="sh-play" type="button">${ic.play}Ascultă rezumatul în română</button>
+  <label id="sh-voice-l" hidden><span class="cat">Voce </span><select id="sh-voice"></select></label>
   <label><span class="cat">Viteză </span><select id="sh-rate">${[0.85,1,1.15,1.3].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${String(r).replace('.',',')}×</option>`).join('')}</select></label></div>
   <div class="sum">${paras.length?paras.map(p=>`<p>${esc(p)}</p>`).join(''):'<p>Rezumatul lipsește pentru această știre. Citește articolul la sursă.</p>'}</div>
   ${s.url?`<p><a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Citește articolul la ${esc(s.source||'sursă')} ${ic.ext}</a></p>`:''}
@@ -223,32 +225,47 @@ function openStory(i){
   ${s.also.length?`<dt>Relatat și de</dt><dd>${esc(s.also.join(', '))}</dd>`:'<dt>Relatat și de</dt><dd>Nicio altă sursă din listă nu a relatat-o în ediția curentă.</dd>'}</dl>
   <p class="note">Rezumat scris de Claude doar din materialul sursei. Pentru detalii, citate exacte și context, deschide articolul original.</p>
   <div class="pn"><button class="btn" id="sh-prev" type="button"${pos<=0?' disabled':''}>← Anterioara</button><button class="btn" id="sh-next" type="button"${pos>=sec.length-1?' disabled':''}>Următoarea →</button></div>`;
-  $('#veil').hidden=false;document.body.classList.add('lock');$('#sheet').scrollTop=0;$('#sh-close').focus();syncPlay();
+  $('#veil').hidden=false;document.body.classList.add('lock');$('#sheet').scrollTop=0;$('#sh-close').focus();fillVoices();syncPlay();
 }
 function closeStory(){if($('#veil').hidden)return;$('#veil').hidden=true;document.body.classList.remove('lock');const c=document.querySelector(`.story[data-i="${S.cur}"]`);if(c)c.focus()}
 
 /* ---------- audio ---------- */
-function voiceRo(){try{return speechSynthesis.getVoices().find(v=>/^ro/i.test(v.lang))||null}catch(e){return null}}
+/* Voices: the device's own Romanian voices come first and are the default (native Romanian
+   pronunciation); Claude's voices follow. The choice is kept in localStorage as rp-voice. */
+function devVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ro/i.test(v.lang))}catch(e){return[]}}
+const CLAUDE_VOICES=[['','implicită'],['buttery','catifelată'],['airy','aerată'],['glassy','cristalină'],['rounded','rotundă']];
+function voiceList(){
+  const L=devVoices().map(v=>{const n=v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s+[-(].*$/,'');
+    return{id:'dev:'+v.voiceURI,label:(n.length>=3?n:v.name)+' (vocea dispozitivului)'}});
+  if(S.tts)CLAUDE_VOICES.forEach(([v,l])=>L.push({id:'claude:'+v,label:'Claude, '+l}));
+  return L}
+function curVoice(){const L=voiceList();return L.some(x=>x.id===S.voice)?S.voice:(L[0]?L[0].id:'')}
+function fillVoices(){const sel=$('#sh-voice');if(!sel)return;const L=voiceList(),c=curVoice();
+  sel.innerHTML=L.map(x=>`<option value="${esc(x.id)}"${x.id===c?' selected':''}>${esc(x.label)}</option>`).join('');
+  $('#sh-voice-l').hidden=L.length<2}
 function setState(st){P.state=st;$('#player').hidden=st==='idle';$('#pl-toggle').textContent=st==='paused'?'Continuă':'Pauză';if(st==='idle')P.key='';syncPlay()}
 function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.setAttribute('aria-pressed',String(P.state!=='idle'&&b.dataset.play===P.key)))}
 async function play(lines,label,key){
   stopAudio();const tok=++P.tok;P.key=key;$('#pl-label').textContent=label;
   lines=lines.map(t=>t.slice(0,1990)).filter(Boolean);
-  if(S.tts){setState('speaking');
-    try{await S.tts.speak(lines.map(text=>({text,language:'ro'})),{language:'ro',rate:S.rate})}
+  const choice=curVoice();
+  if(S.tts&&(choice.startsWith('claude:')||!('speechSynthesis' in window))){P.engine='claude';setState('speaking');
+    const vn=choice.startsWith('claude:')?choice.slice(7):'';
+    try{await S.tts.speak(lines.map(text=>({text,language:'ro'})),Object.assign({language:'ro',rate:S.rate},vn?{voice:vn}:{}))}
     catch(e){const c=e&&e.code;if(c==='not_granted'){S.tts=null;checkAudio()}else if(c==='rate_limited'){$('#pl-label').textContent='Prea multe cereri audio. Încearcă peste un minut.';return setTimeout(()=>{if(tok===P.tok)setState('idle')},3000)}}
     finally{if(tok===P.tok&&P.state!=='idle')setState('idle')}
-  }else if('speechSynthesis' in window){
-    const v=voiceRo();speechSynthesis.cancel();
-    lines.forEach((t,n)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ro-RO';if(v)u.voice=v;u.rate=S.rate;
+  }else if('speechSynthesis' in window){P.engine='dev';
+    const all=devVoices();const v=all.find(x=>'dev:'+x.voiceURI===choice)||all[0]||null;speechSynthesis.cancel();
+    lines.forEach((t,n)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ro-RO';try{if(v)u.voice=v}catch(x){}u.rate=S.rate;
       if(n===lines.length-1)u.onend=()=>{if(tok===P.tok)setState('idle')};u.onerror=()=>{if(tok===P.tok)setState('idle')};speechSynthesis.speak(u)});
     setState('speaking');
   }
 }
 function stopAudio(){P.tok++;try{S.tts&&S.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(P.state!=='idle')setState('idle')}
 function togglePause(){
-  if(P.state==='speaking'){try{S.tts?S.tts.pause():speechSynthesis.pause()}catch(e){}setState('paused')}
-  else if(P.state==='paused'){try{S.tts?S.tts.resume():speechSynthesis.resume()}catch(e){}setState('speaking')}}
+  const cl=P.engine==='claude'&&S.tts;
+  if(P.state==='speaking'){try{cl?S.tts.pause():speechSynthesis.pause()}catch(e){}setState('paused')}
+  else if(P.state==='paused'){try{cl?S.tts.resume():speechSynthesis.resume()}catch(e){}setState('speaking')}}
 function checkAudio(){document.body.classList.toggle('no-audio',!S.tts&&!('speechSynthesis' in window))}
 function playStory(i){const s=S.list[i];if(!s)return;
   if(P.key==='st'+i&&P.state!=='idle')return togglePause();
@@ -268,7 +285,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#pl-toggle')){togglePause();return}
   if(e.target.closest('#pl-stop')){stopAudio()}
 });
-document.addEventListener('change',e=>{if(e.target.id==='sh-rate'){S.rate=parseFloat(e.target.value)||1;try{localStorage.setItem('rp-rate',String(S.rate))}catch(x){}try{S.tts&&S.tts.setRate&&S.tts.setRate(S.rate)}catch(x){}}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='sh-voice'){S.voice=e.target.value;try{localStorage.setItem('rp-voice',S.voice)}catch(x){}
+    if(P.state!=='idle'&&P.key==='st'+S.cur){stopAudio();playStory(S.cur)}return}
+  if(e.target.id==='sh-rate'){S.rate=parseFloat(e.target.value)||1;try{localStorage.setItem('rp-rate',String(S.rate))}catch(x){}try{S.tts&&S.tts.setRate&&S.tts.setRate(S.rate)}catch(x){}}});
 document.addEventListener('keydown',e=>{
   const st=e.target.closest&&e.target.closest('.story');
   if(st&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openStory(+st.dataset.i);return}
@@ -282,7 +302,8 @@ setInterval(()=>{if(S.lastData)render(S.lastData)},120000);
 /* ---------- capabilities ---------- */
 checkAudio();
 function cap(name){return new Promise(res=>{let n=0;const go=()=>{if(window.claude&&typeof window.claude.use==='function')Promise.resolve(window.claude.use(name)).then(res,()=>res(null));else if(++n>30)res(null);else setTimeout(go,100)};go()})}
-cap('tts').then(t=>{if(t){S.tts=t;try{t.onState(({state})=>{if(P.state==='idle')return;if(state==='paused')setState('paused');else if(state==='speaking')setState('speaking')})}catch(e){}}checkAudio()});
+cap('tts').then(t=>{if(t){S.tts=t;try{t.onState(({state})=>{if(P.state==='idle'||P.engine!=='claude')return;if(state==='paused')setState('paused');else if(state==='speaking')setState('speaking')})}catch(e){}}checkAudio();fillVoices()});
+try{speechSynthesis.addEventListener('voiceschanged',fillVoices);speechSynthesis.getVoices()}catch(e){}
 cap('db').then(db=>{
   if(!db){showState('offline');return}
   let tm=setTimeout(()=>showState('slow'),10000);
