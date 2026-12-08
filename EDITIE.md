@@ -7,7 +7,7 @@ Cine rulează rețeta primește din prompt **slug-ul paginii**. Slug-ul nu stă 
 ## 1. Descarcă feed-urile
 
 ```bash
-python3 -I tools/fetch.py out 24
+rm -rf out && python3 -I tools/fetch.py out 24
 ```
 
 Scriptul citește sursele din `tools/feeds.json` și refuză redirecționările spre alte domenii. Pentru fiecare sursă afișează `OK` sau `EȘEC`. Scrie două fișiere: `out/all.json` (articolele) și `out/sources.json` (starea surselor).
@@ -105,6 +105,8 @@ O ȘTIRE arată așa:
 - `updatedAt`: ora UTC de la finalul rulării.
 
 ## 6. Scrie în baza de date și verifică
+
+Folosește unealta de bază de date a artifact-ului pe care o ai: `ArtifactData` (unealta integrată) sau `db_get` / `db_write` (conectorul claude-artifacts). Pașii sunt aceiași.
 
 1. Citește documentul cu `db_get` (slug din prompt, path `press/latest`) și notează `version`.
 2. Scrie cu `db_write`: o singură operație `set` pe `press/latest`, cu `ifVersion` = versiunea citită. Dacă documentul nu există, scrie fără `ifVersion`.

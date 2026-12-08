@@ -29,7 +29,7 @@ except Exception:
 
 for i in sys.argv[2].split(","):
     o = items[int(i)]
-    if str(o["id"]) not in cache:
+    if o["url"] not in cache:
         try:
             raw = subprocess.run(["curl", "-s", "-L", "--max-redirs", "4", "-m", "20", "-A", UA, o["url"]],
                                  capture_output=True, timeout=30).stdout.decode("utf-8", "replace")
@@ -38,8 +38,8 @@ for i in sys.argv[2].split(","):
         raw = re.sub(r"(?is)<(script|style|noscript|figure|aside|nav|footer|form)[^>]*>.*?</\1>", " ", raw)
         paras = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", p))).strip()
                  for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", raw)]
-        cache[str(o["id"])] = "\n".join(p for p in paras if len(p) >= 70 and not NOISE.search(p))
-    body = cache[str(o["id"])]
+        cache[o["url"]] = "\n".join(p for p in paras if len(p) >= 70 and not NOISE.search(p))
+    body = cache[o["url"]]
     print(f"## {o['id']} | {o['src']} ({o['cc']}) | {o['t']} | {o['title']}\nURL: {o['url']}\n"
           f"{body[:limit] if body else '(articolul nu a putut fi citit; descrierea din feed:) ' + (o['body'] or o['desc'])[:600]}\n")
 
