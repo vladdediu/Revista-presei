@@ -1,0 +1,21 @@
+[
+  {"key": "digi24",     "name": "Digi24",                  "country": "RO", "section": "ro", "url": "https://www.digi24.ro/rss"},
+  {"key": "hotnews",    "name": "HotNews",                 "country": "RO", "section": "ro", "url": "https://hotnews.ro/feed"},
+  {"key": "g4media",    "name": "G4Media",                 "country": "RO", "section": "ro", "url": "https://www.g4media.ro/feed"},
+  {"key": "libertatea", "name": "Libertatea",              "country": "RO", "section": "ro", "url": "https://www.libertatea.ro/feed"},
+  {"key": "newsro",     "name": "News.ro",                 "country": "RO", "section": "ro", "url": "https://www.news.ro/rss"},
+  {"key": "zf",         "name": "Ziarul Financiar",        "country": "RO", "section": "ro", "url": "https://www.zf.ro/rss"},
+  {"key": "adevarul",   "name": "Adevărul",                "country": "RO", "section": "ro", "url": "https://adevarul.ro/rss"},
+  {"key": "recorder",   "name": "Recorder",                "country": "RO", "section": "ro", "url": "https://recorder.ro/feed/"},
+  {"key": "pressone",   "name": "PressOne",                "country": "RO", "section": "ro", "url": "https://pressone.ro/feed"},
+  {"key": "bbc",        "name": "BBC News",                "country": "UK", "section": "w",  "url": "https://feeds.bbci.co.uk/news/world/rss.xml"},
+  {"key": "dw",         "name": "Deutsche Welle",          "country": "DE", "section": "w",  "url": "https://rss.dw.com/rdf/rss-en-all"},
+  {"key": "france24",   "name": "France 24",               "country": "FR", "section": "w",  "url": "https://www.france24.com/en/rss"},
+  {"key": "nyt",        "name": "The New York Times",      "country": "US", "section": "w",  "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"},
+  {"key": "aljazeera",  "name": "Al Jazeera",              "country": "QA", "section": "w",  "url": "https://www.aljazeera.com/xml/rss/all.xml"},
+  {"key": "scmp",       "name": "South China Morning Post","country": "HK", "section": "w",  "url": "https://www.scmp.com/rss/91/feed"},
+  {"key": "hindu",      "name": "The Hindu",               "country": "IN", "section": "w",  "url": "https://www.thehindu.com/news/international/feeder/default.rss"},
+  {"key": "allafrica",  "name": "AllAfrica",               "country": "ZA", "section": "w",  "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"},
+  {"key": "abc",        "name": "ABC News",                "country": "AU", "section": "w",  "url": "https://www.abc.net.au/news/feed/51120/rss.xml"},
+  {"key": "mercopress", "name": "MercoPress",              "country": "UY", "section": "w",  "url": "https://en.mercopress.com/rss"}
+]

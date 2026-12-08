@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revista presei</title>
+<meta name="claude:search" content="A daily press review that lists the most important news from Romania in the last 24 hours, followed by a world section. Each story shows its source in the corner, opens to a summary in Romanian with a link to the original, and can be read aloud in Romanian. Laid out like a newspaper front page: black masthead type, red ranking numbers, a dark band for world news.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a morning broadsheet: calm, factual, every claim tied to its source.
+   IDEA: the front page of a daily paper, with ranked stories and a separate world page.
+   PICTURE: the ranked front page itself: a lead story, three side stories, the rest below.
+   COLOUR and TYPE: white newsprint, black ink, one red for ranks; Newsreader headlines, Inter for labels.
+   LAYOUT: masthead with double rule, Romania on white, world on a full-width dark band, reading sheet on the right. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#ecebe8);--mute:light-dark(#5b5b5b,#a3a29e);--rule:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#c8102e,#ff5a64);--soft:light-dark(#f3f3f1,#1c1c1c);--serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;padding-bottom:84px}
+body.lock{overflow:hidden}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:24px}
+.mast{padding-bottom:18px}
+.mast .wrap{border-bottom:4px double var(--ink);padding-bottom:16px}
+.kick{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--ink);padding-bottom:10px}
+.kick b{color:var(--ink);font-weight:600}
+h1{font:700 clamp(44px,8vw,88px)/1 var(--serif);letter-spacing:-.02em;margin:18px 0 6px;text-wrap:balance}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:15px}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+nav.jump{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+nav.jump a,.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;line-height:1.2;text-align:left;border:1px solid var(--rule);border-radius:999px;font:500 15px var(--sans);text-decoration:none;color:var(--ink);background:var(--bg);cursor:pointer}
+nav.jump a:hover,.btn:hover{border-color:var(--ink)}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:16px;height:16px;flex:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stale{margin-top:14px;padding:12px 16px;border-left:4px solid var(--acc);background:var(--soft);font-size:15px}
+.shead{display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;margin-bottom:8px}
+.shead h2{font:700 clamp(32px,4.4vw,52px)/1.05 var(--serif);margin:0}
+.shead p{margin:0 0 6px;color:var(--mute);font-size:15px}
+.shead .btn{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px}
+.story{position:relative;padding:18px 0 22px;border-top:1px solid var(--rule);cursor:pointer;outline-offset:6px}
+.story:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.lead{grid-column:1/8;grid-row:1/4;border-top:2px solid var(--ink);padding-right:8px}
+.side{grid-column:8/13}
+.side:first-of-type,.grid>.side:nth-child(2){border-top:2px solid var(--ink)}
+.rest{grid-column:span 4}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rk{font:700 22px/1 var(--serif);color:var(--acc)}
+.lead .rk{font-size:40px}
+.cat{font-size:13px;font-weight:600;color:var(--mute)}
+.src{margin-left:auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 13px/1 var(--sans);padding:6px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--bg)}
+.src b{color:var(--acc);font-weight:700;margin-left:5px}
+.story h3{font:600 21px/1.18 var(--serif);margin:0 0 8px;text-wrap:balance}
+.lead h3{font-size:clamp(30px,3.6vw,46px);line-height:1.06;font-weight:700;margin-bottom:14px}
+.rest h3{font-size:19px}
+.dek{font-size:17px;margin:0 0 12px;max-width:62ch}
+.meta{margin:0;font-size:13px;color:var(--mute)}
+.story.read h3{color:var(--mute)}
+.story.read .rk{opacity:.55}
+.world{background:light-dark(#141414,#1b1b1b);--ink:#f2f1ee;--mute:#a8a7a3;--rule:#343434;--bg:light-dark(#141414,#1b1b1b);--soft:#222;--acc:#ff5a64;color:var(--ink)}
+.state{padding:40px 0;max-width:62ch}
+.state h3{font:600 28px/1.15 var(--serif);margin:0 0 10px}
+.state p{margin:0 0 10px;color:var(--mute)}
+.none{color:var(--mute)}
+footer{border-top:1px solid var(--rule);font-size:15px;color:var(--mute)}
+footer h2{font:600 22px/1.2 var(--serif);color:var(--ink);margin:0 0 8px}
+footer p{max-width:70ch;margin:0 0 12px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:8px 0 0;list-style:none}
+.srcs li{font-size:13px;padding:5px 10px;border:1px solid var(--rule);border-radius:999px}
+.srcs li.off{text-decoration:line-through;opacity:.6}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;justify-content:flex-end}
+.veil[hidden]{display:none}
+.sheet{width:min(580px,100%);height:100%;overflow-y:auto;background:var(--bg);color:var(--ink);padding:22px clamp(18px,4vw,36px) 110px;box-shadow:-12px 0 40px rgba(0,0,0,.25);animation:in .22s ease-out}
+@keyframes in{from{transform:translateX(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sh-top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.sh-top .src{margin-left:0;max-width:none;font-size:14px;padding:8px 12px}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.sheet h2{font:700 clamp(28px,4vw,38px)/1.08 var(--serif);margin:6px 0 16px;text-wrap:balance}
+.sum p{font-size:17px;margin:0 0 14px}
+.play{margin:6px 0 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{min-height:44px;font:16px var(--sans);padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.facts{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px;font-size:15px}
+.facts dt{font-weight:600;margin-top:10px}
+.facts dd{margin:2px 0 0;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.player{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(640px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:#111;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.player[hidden]{display:none}
+.player span{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .btn{background:#fff;color:#111;border-color:#fff;min-height:40px;padding:0 14px}
+.player .btn.ghost{background:transparent;color:#fff;border-color:#555}
+.no-audio [data-play],.no-audio .play{display:none}
+@media(max-width:900px){.lead{grid-column:1/-1;grid-row:auto;padding-right:0}.side,.rest{grid-column:span 6}.grid>.side:nth-child(2){border-top:1px solid var(--rule)}}
+@media(max-width:600px){.side,.rest{grid-column:1/-1}.shead .btn{margin-left:0}nav.jump{margin-left:0}.sheet{padding-bottom:120px}}
+</style>
+</head>
+<body>
+<header class="band mast">
+  <div class="wrap">
+    <div class="kick"><span id="today">Azi</span><span><b>Ediția de 24 de ore</b> · România și lumea</span></div>
+    <h1>Revista presei</h1>
+    <div class="status">
+      <span id="upd"><span class="dot"></span>Se încarcă ediția…</span>
+      <span id="srcCount"></span>
+      <nav class="jump" aria-label="Secțiuni"><a href="#romania">România <span id="nRo"></span></a><a href="#lumea">Lumea <span id="nWo"></span></a></nav>
+    </div>
+    <div id="stale" class="stale" hidden></div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="romania" aria-labelledby="h-ro">
+    <div class="wrap">
+      <div class="shead"><h2 id="h-ro">România</h2><p>Cele mai importante știri din ultimele 24 de ore, în ordinea importanței</p>
+        <button class="btn" data-play="ro" data-sec="ro" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Ascultă titlurile</button></div>
+      <div class="grid" id="roGrid"><div class="state" id="roState"><h3>Se încarcă ediția…</h3><p>Știrile apar aici imediat ce sunt citite din arhiva revistei.</p></div></div>
+    </div>
+  </section>
+
+  <section class="band world" id="lumea" aria-labelledby="h-wo">
+    <div class="wrap">
+      <div class="shead"><h2 id="h-wo">Lumea</h2><p>Revista presei internaționale, rezumată în română</p>
+        <button class="btn" data-play="wo" data-sec="wo" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Ascultă titlurile</button></div>
+      <div class="grid" id="woGrid"><div class="state"><h3>Se încarcă…</h3></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <h2>Cum se face revista</h2>
+    <p>Claude citește feed-urile publice ale publicațiilor de mai jos și alege știrile relatate de cele mai multe redacții sau cu cel mai mare impact. Scrie apoi rezumatul în română numai din ce spune sursa. Fiecare știre are linkul la articolul original: verifică acolo orice te surprinde.</p>
+    <p id="srcLabel">Surse citite în această ediție:</p>
+    <ul class="srcs" id="srcList"></ul>
+  </div>
+</footer>
+
+<div class="veil" id="veil" hidden><aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title"></aside></div>
+
+<div class="player" id="player" hidden role="status"><span id="pl-label"></span><button class="btn" id="pl-toggle" type="button">Pauză</button><button class="btn ghost" id="pl-stop" type="button">Oprește</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u);
+const S={ro:[],wo:[],list:[],cur:-1,read:new Set(),tts:null,rate:1};
+const P={state:'idle',key:'',tok:0};
+try{S.read=new Set(JSON.parse(localStorage.getItem('rp-read')||'[]'))}catch(e){}
+try{const r=parseFloat(localStorage.getItem('rp-rate'));if(r>=0.7&&r<=1.5)S.rate=r}catch(e){}
+const saveRead=()=>{try{localStorage.setItem('rp-read',JSON.stringify([...S.read].slice(-400)))}catch(e){}};
+
+$('#today').textContent=new Intl.DateTimeFormat('ro-RO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+
+const de=n=>(n%100>=20||(n%100===0&&n>0))?' de ':' ';
+function ago(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));
+  if(m<1)return'chiar acum';if(m<60)return m===1?'acum un minut':'acum '+m+de(m)+'minute';
+  const h=Math.round(m/60);if(h<24)return h===1?'acum o oră':'acum '+h+de(h)+'ore';
+  const d=Math.round(h/24);return d===1?'ieri':'acum '+d+de(d)+'zile'}
+const surse=n=>n===1?'o sursă':n+de(n)+'surse';
+
+function norm(x,i){x=x&&typeof x==='object'?x:{};return{id:String(x.id||x.url||('s'+i)),rank:parseInt(x.rank,10)||i+1,title:String(x.title||''),summary:String(x.summary||''),source:String(x.source||''),country:String(x.country||'').slice(0,4),url:okUrl(x.url)?x.url:'',published:String(x.publishedAt||''),cat:String(x.category||''),also:Array.isArray(x.alsoReportedBy)?x.alsoReportedBy.map(String).slice(0,10):[],orig:String(x.originalTitle||''),lang:String(x.originalLang||'')}}
+
+function card(s,kind,idx){
+  return `<article class="story ${kind}${S.read.has(s.id)?' read':''}" tabindex="0" role="button" data-i="${idx}">
+  <div class="top"><span class="rk">${s.rank}</span>${s.cat?`<span class="cat">${esc(s.cat)}</span>`:''}<span class="src" title="Sursa: ${esc(s.source)}">${esc(s.source)}${s.country?`<b>${esc(s.country)}</b>`:''}</span></div>
+  <h3>${esc(s.title)}</h3>${kind==='lead'&&s.summary?`<p class="dek">${esc(s.summary.split('\n')[0])}</p>`:''}
+  <p class="meta">${esc(ago(s.published))}${s.also.length?` · relatat și de încă ${surse(s.also.length)}`:''}</p></article>`}
+
+function section(el,items,off){
+  el.innerHTML=items.length?items.map((s,j)=>card(s,j===0?'lead':j<4?'side':'rest',off+j)).join(''):'<p class="none">Nicio știre în această secțiune în ediția curentă.</p>'}
+
+function render(d){
+  d=d&&typeof d==='object'?d:{};
+  S.ro=(Array.isArray(d.ro)?d.ro:[]).map(norm).sort((a,b)=>a.rank-b.rank);
+  S.wo=(Array.isArray(d.world)?d.world:[]).map(norm).sort((a,b)=>a.rank-b.rank);
+  S.list=[...S.ro,...S.wo];
+  section($('#roGrid'),S.ro,0);section($('#woGrid'),S.wo,S.ro.length);
+  $('#nRo').textContent=S.ro.length?'('+S.ro.length+')':'';$('#nWo').textContent=S.wo.length?'('+S.wo.length+')':'';
+  const t=Date.parse(d.updatedAt);
+  $('#upd').innerHTML='<span class="dot"></span>'+esc(t?'Actualizat '+ago(d.updatedAt)+', la '+new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):'Ediție fără oră de actualizare');
+  const src=Array.isArray(d.sources)?d.sources.filter(x=>x&&x.name):[];
+  const ok=src.filter(x=>x.ok!==false).length;
+  $('#srcCount').textContent=src.length?ok+' din '+surse(src.length)+' citite':'';
+  $('#srcList').innerHTML=src.map(x=>`<li class="${x.ok===false?'off':''}" title="${x.ok===false?'Nu a putut fi citită în această ediție':''}">${esc(x.name)}${x.country?' · '+esc(x.country):''}</li>`).join('');
+  $('#srcLabel').hidden=!src.length;
+  const st=$('#stale');const hrs=t?(Date.now()-t)/36e5:0;
+  st.hidden=!(hrs>12);if(hrs>12)st.textContent='Atenție: ediția are '+Math.round(hrs)+de(Math.round(hrs))+'ore. Actualizarea automată pare să nu fi rulat; știrile de mai jos pot fi depășite.';
+}
+
+function showState(kind){
+  const M={empty:['Prima ediție nu a sosit încă','Pagina e gata. Se umple singură când Claude publică prima ediție a revistei, cu știrile din ultimele 24 de ore.'],
+    slow:['Ediția se încarcă greu','Conexiunea la arhiva revistei durează mai mult decât de obicei. Pagina se actualizează singură când răspunde.'],
+    error:['Ediția nu a putut fi citită','Arhiva revistei a răspuns cu o eroare. Reîncarcă pagina peste câteva minute.'],
+    offline:['Ediția se vede doar în Claude','Deschide pagina din contul tău Claude, autentificat, ca să citești ediția curentă.']}[kind];
+  if(S.list.length&&kind==='slow')return;
+  $('#roGrid').innerHTML=`<div class="state"><h3>${M[0]}</h3><p>${M[1]}</p></div>`;
+  $('#woGrid').innerHTML='<div class="state"><p>Secțiunea internațională apare împreună cu ediția.</p></div>';
+  $('#upd').innerHTML='<span class="dot"></span>'+M[0];
+}
+
+/* ---------- reading sheet ---------- */
+const ic={play:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',ext:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 5 11M3 6v7h7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'};
+function openStory(i){
+  const s=S.list[i];if(!s)return;S.cur=i;
+  if(!S.read.has(s.id)){S.read.add(s.id);saveRead();const c=document.querySelector(`.story[data-i="${i}"]`);if(c)c.classList.add('read')}
+  const world=i>=S.ro.length,sec=world?S.wo:S.ro,pos=world?i-S.ro.length:i;
+  const paras=s.summary.split(/\n+/).filter(Boolean);
+  $('#sheet').innerHTML=`<div class="sh-top"><span class="src">${esc(s.source)}${s.country?`<b>${esc(s.country)}</b>`:''}</span><button class="x" id="sh-close" type="button" aria-label="Închide">×</button></div>
+  <p class="meta">${world?'Lumea':'România'} · locul ${s.rank}${s.cat?' · '+esc(s.cat):''}${s.published?' · '+esc(ago(s.published)):''}</p>
+  <h2 id="sh-title">${esc(s.title)}</h2>
+  <div class="play"><button class="btn solid" data-play="st${i}" id="sh-play" type="button">${ic.play}Ascultă rezumatul în română</button>
+  <label><span class="cat">Viteză </span><select id="sh-rate">${[0.85,1,1.15,1.3].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${String(r).replace('.',',')}×</option>`).join('')}</select></label></div>
+  <div class="sum">${paras.length?paras.map(p=>`<p>${esc(p)}</p>`).join(''):'<p>Rezumatul lipsește pentru această știre. Citește articolul la sursă.</p>'}</div>
+  ${s.url?`<p><a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Citește articolul la ${esc(s.source||'sursă')} ${ic.ext}</a></p>`:''}
+  <dl class="facts"><dt>Sursa</dt><dd>${esc(s.source)}${s.country?' ('+esc(s.country)+')':''}${s.published&&Date.parse(s.published)?', publicat '+esc(new Date(Date.parse(s.published)).toLocaleString('ro-RO',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})):''}</dd>
+  ${s.orig&&s.orig!==s.title?`<dt>Titlul original${s.lang?' ('+esc(s.lang)+')':''}</dt><dd>${esc(s.orig)}</dd>`:''}
+  ${s.also.length?`<dt>Relatat și de</dt><dd>${esc(s.also.join(', '))}</dd>`:'<dt>Relatat și de</dt><dd>Nicio altă sursă din listă nu a relatat-o în ediția curentă.</dd>'}</dl>
+  <p class="note">Rezumat scris de Claude doar din materialul sursei. Pentru detalii, citate exacte și context, deschide articolul original.</p>
+  <div class="pn"><button class="btn" id="sh-prev" type="button"${pos<=0?' disabled':''}>← Anterioara</button><button class="btn" id="sh-next" type="button"${pos>=sec.length-1?' disabled':''}>Următoarea →</button></div>`;
+  $('#veil').hidden=false;document.body.classList.add('lock');$('#sheet').scrollTop=0;$('#sh-close').focus();syncPlay();
+}
+function closeStory(){if($('#veil').hidden)return;$('#veil').hidden=true;document.body.classList.remove('lock');const c=document.querySelector(`.story[data-i="${S.cur}"]`);if(c)c.focus()}
+
+/* ---------- audio ---------- */
+function voiceRo(){try{return speechSynthesis.getVoices().find(v=>/^ro/i.test(v.lang))||null}catch(e){return null}}
+function setState(st){P.state=st;$('#player').hidden=st==='idle';$('#pl-toggle').textContent=st==='paused'?'Continuă':'Pauză';if(st==='idle')P.key='';syncPlay()}
+function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.setAttribute('aria-pressed',String(P.state!=='idle'&&b.dataset.play===P.key)))}
+async function play(lines,label,key){
+  stopAudio();const tok=++P.tok;P.key=key;$('#pl-label').textContent=label;
+  lines=lines.map(t=>t.slice(0,1990)).filter(Boolean);
+  if(S.tts){setState('speaking');
+    try{await S.tts.speak(lines.map(text=>({text,language:'ro'})),{language:'ro',rate:S.rate})}
+    catch(e){const c=e&&e.code;if(c==='not_granted'){S.tts=null;checkAudio()}else if(c==='rate_limited'){$('#pl-label').textContent='Prea multe cereri audio. Încearcă peste un minut.';return setTimeout(()=>{if(tok===P.tok)setState('idle')},3000)}}
+    finally{if(tok===P.tok&&P.state!=='idle')setState('idle')}
+  }else if('speechSynthesis' in window){
+    const v=voiceRo();speechSynthesis.cancel();
+    lines.forEach((t,n)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ro-RO';if(v)u.voice=v;u.rate=S.rate;
+      if(n===lines.length-1)u.onend=()=>{if(tok===P.tok)setState('idle')};u.onerror=()=>{if(tok===P.tok)setState('idle')};speechSynthesis.speak(u)});
+    setState('speaking');
+  }
+}
+function stopAudio(){P.tok++;try{S.tts&&S.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(P.state!=='idle')setState('idle')}
+function togglePause(){
+  if(P.state==='speaking'){try{S.tts?S.tts.pause():speechSynthesis.pause()}catch(e){}setState('paused')}
+  else if(P.state==='paused'){try{S.tts?S.tts.resume():speechSynthesis.resume()}catch(e){}setState('speaking')}}
+function checkAudio(){document.body.classList.toggle('no-audio',!S.tts&&!('speechSynthesis' in window))}
+function playStory(i){const s=S.list[i];if(!s)return;
+  if(P.key==='st'+i&&P.state!=='idle')return togglePause();
+  play([s.title+'.',s.summary||'Rezumatul lipsește.','Sursa: '+s.source+'.'],'Se citește: '+s.title,'st'+i)}
+function playSection(sec){const items=sec==='ro'?S.ro:S.wo;if(!items.length)return;
+  if(P.key===sec&&P.state!=='idle')return togglePause();
+  play([(sec==='ro'?'Titlurile zilei din România.':'Titlurile zilei din lume.'),...items.map((s,n)=>'Știrea '+(n+1)+'. '+s.title+'. Sursa: '+s.source+'.')],sec==='ro'?'Titlurile din România':'Titlurile din lume',sec)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const pb=e.target.closest('[data-sec]');if(pb){playSection(pb.dataset.sec);return}
+  const st=e.target.closest('.story');if(st){openStory(+st.dataset.i);return}
+  if(e.target.id==='veil'||e.target.closest('#sh-close')){closeStory();return}
+  if(e.target.closest('#sh-play')){playStory(S.cur);return}
+  if(e.target.closest('#sh-prev')){openStory(S.cur-1);return}
+  if(e.target.closest('#sh-next')){openStory(S.cur+1);return}
+  if(e.target.closest('#pl-toggle')){togglePause();return}
+  if(e.target.closest('#pl-stop')){stopAudio()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='sh-rate'){S.rate=parseFloat(e.target.value)||1;try{localStorage.setItem('rp-rate',String(S.rate))}catch(x){}try{S.tts&&S.tts.setRate&&S.tts.setRate(S.rate)}catch(x){}}});
+document.addEventListener('keydown',e=>{
+  const st=e.target.closest&&e.target.closest('.story');
+  if(st&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openStory(+st.dataset.i);return}
+  if($('#veil').hidden)return;
+  if(e.key==='Escape')closeStory();
+  else if(e.key==='ArrowRight'&&!$('#sh-next').disabled)openStory(S.cur+1);
+  else if(e.key==='ArrowLeft'&&!$('#sh-prev').disabled)openStory(S.cur-1);
+});
+setInterval(()=>{if(S.lastData)render(S.lastData)},120000);
+
+/* ---------- capabilities ---------- */
+checkAudio();
+function cap(name){return new Promise(res=>{let n=0;const go=()=>{if(window.claude&&typeof window.claude.use==='function')Promise.resolve(window.claude.use(name)).then(res,()=>res(null));else if(++n>30)res(null);else setTimeout(go,100)};go()})}
+cap('tts').then(t=>{if(t){S.tts=t;try{t.onState(({state})=>{if(P.state==='idle')return;if(state==='paused')setState('paused');else if(state==='speaking')setState('speaking')})}catch(e){}}checkAudio()});
+cap('db').then(db=>{
+  if(!db){showState('offline');return}
+  let tm=setTimeout(()=>showState('slow'),10000);
+  try{db.doc('press/latest').onSnapshot(snap=>{clearTimeout(tm);
+      if(snap.exists){S.lastData=snap.data();render(S.lastData)}
+      else if(!(snap.metadata&&snap.metadata.fromCache))showState('empty')},
+    ()=>{clearTimeout(tm);showState('error')})}
+  catch(e){clearTimeout(tm);showState('error')}
+});
+}
+</script>
+</body>
+</html>
