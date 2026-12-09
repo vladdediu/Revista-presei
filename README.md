@@ -8,7 +8,7 @@ O revistă a presei în limba română: top 10 știri din România și top 10 di
 2. `tools/fetch.py` descarcă feed-urile RSS din [`tools/feeds.json`](tools/feeds.json) și păstrează articolele din ultimele 24 de ore.
 3. Claude alege știrile, citește articolele și scrie rezumatele.
 4. Ediția se salvează în baza de date a paginii.
-5. [`index.html`](index.html) o afișează: o primă pagină de ziar, cu România sus și Lumea pe o bandă întunecată. La click pe o știre se deschide rezumatul, cu redare audio în română.
+5. [`index.html`](index.html) o afișează: o primă pagină de ziar, cu România sus și Lumea pe o bandă întunecată. Fiecare știre arată sursa, câte redacții au relatat-o și marcajul „Nou” pentru ce a apărut de la ultima vizită. La click pe o știre se deschide rezumatul, cu redare audio în română. Orele edițiilor afișate în pagină sunt în constanta `SCHED` din `index.html`: dacă schimbi programarea, schimb-o și acolo.
 
 ## Fișiere
 

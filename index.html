@@ -4,110 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Revista presei</title>
-<meta name="claude:search" content="A daily press review that lists the most important news from Romania in the last 24 hours, followed by a world section. Each story shows its source in the corner, opens to a summary in Romanian with a link to the original, and can be read aloud in Romanian. Laid out like a newspaper front page: black masthead type, red ranking numbers, a dark band for world news.">
+<meta name="claude:search" content="A daily press review that lists the most important news from Romania in the last 24 hours, followed by a world section. Laid out like a broadsheet front page: centred nameplate with the edition of the day, a lead story with drop cap in two columns, ruled columns, red ranking numbers and a dark band for world news. Each story shows its source in the corner, how many outlets reported it, a 'Nou' mark for stories added since the last visit, and opens to a Romanian summary that can be read aloud with a choice of voice and speed. Includes reading progress, a compact bar while scrolling and a mini audio player.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a morning broadsheet: calm, factual, every claim tied to its source.
    IDEA: the front page of a daily paper, with ranked stories and a separate world page.
-   PICTURE: the ranked front page itself: a lead story, three side stories, the rest below.
-   COLOUR and TYPE: white newsprint, black ink, one red for ranks; Newsreader headlines, Inter for labels.
-   LAYOUT: masthead with double rule, Romania on white, world on a full-width dark band, reading sheet on the right. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#ecebe8);--mute:light-dark(#5b5b5b,#a3a29e);--rule:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#c8102e,#ff5a64);--soft:light-dark(#f3f3f1,#1c1c1c);--serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+   PICTURE: the ranked front page itself: a lead story set in two columns, three side stories, the rest below, ruled like newsprint.
+   COLOUR and TYPE: white newsprint, black ink, one red for ranks and marks; Newsreader headlines and nameplate, Inter for labels.
+   LAYOUT: centred nameplate between rules, Romania on white, world on a full-width dark band, reading sheet on the right. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#ecebe8);--mute:light-dark(#5b5b5b,#a3a29e);--rule:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#c8102e,#ff5a64);--soft:light-dark(#f4f3f0,#1d1d1d);--serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;padding-bottom:84px}
+[hidden]{display:none!important}
+html{scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;padding-bottom:96px;-webkit-font-smoothing:antialiased}
 body.lock{overflow:hidden}
 a{color:inherit}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-html{scroll-padding-top:24px}
-.mast{padding-bottom:18px}
-.mast .wrap{border-bottom:4px double var(--ink);padding-bottom:16px}
-.kick{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--ink);padding-bottom:10px}
-.kick b{color:var(--ink);font-weight:600}
-h1{font:700 clamp(44px,8vw,88px)/1 var(--serif);letter-spacing:-.02em;margin:18px 0 6px;text-wrap:balance}
-.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:15px}
-.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* masthead */
+.mast{padding-top:clamp(16px,2.6vw,34px);padding-bottom:6px}
+.kick{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px 16px;font-size:13.5px;color:var(--mute);border-bottom:1px solid var(--ink);padding-bottom:9px}
+.kick #edName{color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.kick>:last-child{text-align:right}
+h1{font:700 clamp(50px,10.4vw,128px)/.95 var(--serif);letter-spacing:-.03em;margin:clamp(12px,1.8vw,22px) 0 8px;text-align:center}
+.tag{font:italic 500 clamp(16px,1.6vw,20px)/1.35 var(--serif);text-align:center;color:var(--mute);margin:0 auto 16px;max-width:56ch;text-wrap:balance}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;font-size:14.5px;border-top:4px double var(--ink);padding:12px 0 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.dot.live{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 22%,transparent)}}
+#srcCount{color:var(--mute)}
+.prog{display:inline-flex;align-items:center;gap:10px;color:var(--mute)}
+.meter{display:block;width:88px;height:4px;border-radius:2px;background:var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
 nav.jump{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 nav.jump a,.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;line-height:1.2;text-align:left;border:1px solid var(--rule);border-radius:999px;font:500 15px var(--sans);text-decoration:none;color:var(--ink);background:var(--bg);cursor:pointer}
 nav.jump a:hover,.btn:hover{border-color:var(--ink)}
+.n{font-size:12px;font-weight:600;color:var(--mute)}
 .btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn svg{width:16px;height:16px;flex:none}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dur{color:var(--mute);font-weight:400}
+[data-play] .i-pa,[data-st=speaking] .i-pl{display:none}[data-st=speaking] .i-pa{display:block}
 .stale{margin-top:14px;padding:12px 16px;border-left:4px solid var(--acc);background:var(--soft);font-size:15px}
-.shead{display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;margin-bottom:8px}
-.shead h2{font:700 clamp(32px,4.4vw,52px)/1.05 var(--serif);margin:0}
-.shead p{margin:0 0 6px;color:var(--mute);font-size:15px}
-.shead .btn{margin-left:auto}
+/* compact bar while scrolling */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:15;padding:0 max(5vw,16px);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);transform:translateY(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+.topbar.on{transform:none;visibility:visible}
+.topbar .wrap{display:flex;align-items:center;gap:4px 18px;height:52px}
+.topbar .nm{font:700 21px/1 var(--serif);letter-spacing:-.01em;text-decoration:none;margin-right:auto;white-space:nowrap}
+.topbar a.tl{font:500 14.5px var(--sans);text-decoration:none;padding:12px 2px}
+.topbar a.tl:hover{text-decoration:underline;text-underline-offset:4px}
+#tbProg{font-size:13px;color:var(--mute);white-space:nowrap}
+/* section heads */
+.shead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:16px}
+.eyebrow{font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.shead h2{font:700 clamp(38px,5vw,62px)/1 var(--serif);letter-spacing:-.02em;margin:0}
+.shead .desc{margin:8px 0 0;color:var(--mute);font-size:15px}
+/* front page grid */
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px}
-.story{position:relative;padding:18px 0 22px;border-top:1px solid var(--rule);cursor:pointer;outline-offset:6px}
-.story:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.lead{grid-column:1/8;grid-row:1/4;border-top:2px solid var(--ink);padding-right:8px}
+.story,.ph{position:relative;padding:18px 0 22px;border-top:1px solid var(--rule)}
+.story{cursor:pointer;outline-offset:6px}
+.story:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--acc)}
+.lead{grid-column:1/8;grid-row:1/4;border-top:3px solid var(--ink);padding-right:4px}
 .side{grid-column:8/13}
-.side:first-of-type,.grid>.side:nth-child(2){border-top:2px solid var(--ink)}
+.grid>.side:nth-child(2){border-top:3px solid var(--ink)}
 .rest{grid-column:span 4}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.rk{font:700 22px/1 var(--serif);color:var(--acc)}
-.lead .rk{font-size:40px}
-.cat{font-size:13px;font-weight:600;color:var(--mute)}
-.src{margin-left:auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 13px/1 var(--sans);padding:6px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--bg)}
-.src b{color:var(--acc);font-weight:700;margin-left:5px}
-.story h3{font:600 21px/1.18 var(--serif);margin:0 0 8px;text-wrap:balance}
-.lead h3{font-size:clamp(30px,3.6vw,46px);line-height:1.06;font-weight:700;margin-bottom:14px}
-.rest h3{font-size:19px}
-.dek{font-size:17px;margin:0 0 12px;max-width:62ch}
-.meta{margin:0;font-size:13px;color:var(--mute)}
+.r3::before,.r2::before{content:"";position:absolute;left:-16.5px;top:18px;bottom:20px;border-left:1px solid var(--rule);display:none}
+.side.r3::before{top:-1px;bottom:0}
+@media(min-width:901px){.r3::before{display:block}}
+@media(min-width:601px) and (max-width:900px){.r2::before{display:block}}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-height:30px}
+.rk{font:700 27px/1 var(--serif);color:var(--acc)}
+.lead .rk{font-size:58px;line-height:.8}
+.cat{font:600 11.5px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.new{font:700 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--acc);padding:4px 6px 3px;border-radius:3px}
+.src{margin-left:auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12.5px/1 var(--sans);padding:6px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--bg)}
+.src b{color:var(--acc);font-weight:700;font-size:11px;letter-spacing:.06em;margin-left:6px}
+.story h3{font:600 22px/1.16 var(--serif);letter-spacing:-.005em;margin:0 0 8px;text-wrap:balance}
+.lead h3{font-size:clamp(32px,3.9vw,50px);line-height:1.04;font-weight:700;letter-spacing:-.018em;margin-bottom:16px}
+.rest h3{font-size:19.5px}
+.tease{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dek{font-size:16.5px;line-height:1.6;margin:0 0 14px;hyphens:auto}
+.dek p{margin:0 0 10px}
+.dek p:first-child::first-letter,.sum p:first-child::first-letter{float:left;font:700 4.1em/.78 var(--serif);margin:.06em .09em 0 0}
+@media(min-width:1100px){.dek{column-count:2;column-gap:28px;column-rule:1px solid var(--rule)}}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0;font-size:13px;color:var(--mute)}
+.cov{display:inline-flex;align-items:center;gap:7px}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--rule)}
+.dots i.on{background:var(--ink)}
+.rd{display:none}
+.story.read .rd{display:inline}
 .story.read h3{color:var(--mute)}
-.story.read .rk{opacity:.55}
-.world{background:light-dark(#141414,#1b1b1b);--ink:#f2f1ee;--mute:#a8a7a3;--rule:#343434;--bg:light-dark(#141414,#1b1b1b);--soft:#222;--acc:#ff5a64;color:var(--ink)}
-.state{padding:40px 0;max-width:62ch}
+.story.read .rk{opacity:.5}
+.story.now::after{content:"";position:absolute;left:-12px;top:18px;bottom:22px;width:3px;border-radius:2px;background:var(--acc)}
+.world{background:light-dark(#141414,#1b1b1b);--ink:#f2f1ee;--mute:#a8a7a3;--rule:#363636;--bg:light-dark(#141414,#1b1b1b);--soft:#232323;--acc:#ff5a64;color:var(--ink);border-top:1px solid #2e2e2e}
+/* loading and states */
+.sk{display:block;height:13px;margin:12px 0;border-radius:4px;background:linear-gradient(90deg,var(--soft) 30%,var(--rule) 50%,var(--soft) 70%) 0 0/300% 100%;animation:sk 1.4s linear infinite}
+.sk.s{width:35%}.sk.t{height:24px;width:92%}.sk.T{height:40px}.sk.w7{width:70%}
+@keyframes sk{to{background-position:-150% 0}}
+.state{grid-column:1/-1;padding:28px 0 8px;max-width:62ch;border-top:3px solid var(--ink)}
 .state h3{font:600 28px/1.15 var(--serif);margin:0 0 10px}
 .state p{margin:0 0 10px;color:var(--mute)}
-.none{color:var(--mute)}
+.none{grid-column:1/-1;color:var(--mute)}
+/* footer */
 footer{border-top:1px solid var(--rule);font-size:15px;color:var(--mute)}
-footer h2{font:600 22px/1.2 var(--serif);color:var(--ink);margin:0 0 8px}
-footer p{max-width:70ch;margin:0 0 12px}
-.srcs{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:8px 0 0;list-style:none}
-.srcs li{font-size:13px;padding:5px 10px;border:1px solid var(--rule);border-radius:999px}
-.srcs li.off{text-decoration:line-through;opacity:.6}
-.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;justify-content:flex-end}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 64px}
+footer h2{font:600 24px/1.2 var(--serif);color:var(--ink);margin:0 0 10px}
+footer p{max-width:62ch;margin:0 0 12px}
+footer h3{font:700 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:18px 0 8px}
+footer h3:first-child{margin-top:4px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.srcs li{font-size:13px;padding:5px 11px;border:1px solid var(--rule);border-radius:999px;color:var(--ink)}
+.srcs li b{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--mute);margin-left:6px}
+.srcs li.off{text-decoration:line-through;opacity:.55}
+/* reading sheet */
+.veil{position:fixed;inset:0;background:rgba(10,10,10,.5);z-index:20;display:flex;justify-content:flex-end}
 .veil[hidden]{display:none}
-.sheet{width:min(580px,100%);height:100%;overflow-y:auto;background:var(--bg);color:var(--ink);padding:22px clamp(18px,4vw,36px) 110px;box-shadow:-12px 0 40px rgba(0,0,0,.25);animation:in .22s ease-out}
-@keyframes in{from{transform:translateX(40px);opacity:.4}}
-@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
-.sh-top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.sheet{width:min(620px,100%);height:100%;overflow-y:auto;background:var(--bg);color:var(--ink);padding:0 clamp(18px,4.5vw,44px) 120px;box-shadow:-12px 0 40px rgba(0,0,0,.25);animation:in .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{transform:translateX(48px);opacity:.3}}
+.sh-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 0;background:var(--bg);border-bottom:1px solid var(--rule);margin-bottom:22px}
 .sh-top .src{margin-left:0;max-width:none;font-size:14px;padding:8px 12px}
-.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
-.sheet h2{font:700 clamp(28px,4vw,38px)/1.08 var(--serif);margin:6px 0 16px;text-wrap:balance}
-.sum p{font-size:17px;margin:0 0 14px}
-.play{margin:6px 0 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-select{min-height:44px;font:16px var(--sans);padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
-.facts{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px;font-size:15px}
-.facts dt{font-weight:600;margin-top:10px}
-.facts dd{margin:2px 0 0;color:var(--mute)}
-.note{font-size:13px;color:var(--mute);margin-top:18px}
-.pn{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
-.player{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(640px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:#111;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pos{font-size:13px;color:var(--mute);white-space:nowrap}
+.x{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.x:hover{border-color:var(--ink)}
+.sheet h2{font:700 clamp(30px,4.2vw,42px)/1.06 var(--serif);letter-spacing:-.015em;margin:10px 0 22px;text-wrap:balance}
+.audio{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px 16px;padding:16px;border-radius:16px;background:var(--soft);margin:0 0 28px}
+.pbtn{width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer}
+.pbtn svg{width:22px;height:22px}
+@media(hover:hover){.pbtn:hover{background:var(--acc)}}
+.pbtn[data-st=speaking]{background:var(--acc)}
+[data-sec][data-st=speaking],[data-sec][data-st=paused]{border-color:var(--acc)}
+.ainfo b{display:block;font-size:16px;font-weight:600}
+.ainfo span{font-size:13.5px;color:var(--mute)}
+.aset{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.aset label{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;font-size:12px;font-weight:600;color:var(--mute)}
+select{width:100%;min-height:44px;font:15px var(--sans);padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.sum p{font-size:18px;line-height:1.66;margin:0 0 16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 6px}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:10px 20px;border-top:1px solid var(--rule);margin:26px 0 0;padding-top:18px;font-size:14.5px}
+.facts dt{font-weight:600}
+.facts dd{margin:0;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:20px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.pn button{display:flex;flex-direction:column;gap:6px;min-height:44px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pn button+button{text-align:right;align-items:flex-end}
+.pn button:hover:not(:disabled){border-color:var(--ink)}
+.pn button:disabled{opacity:.45;cursor:default}
+.pn small{font:600 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.pn span{font:600 16px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* mini player */
+.player{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:999px;background:#111;color:#fff;border:1px solid #2c2c2c;box-shadow:0 12px 34px rgba(0,0,0,.35)}
 .player[hidden]{display:none}
-.player span{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player .btn{background:#fff;color:#111;border-color:#fff;min-height:40px;padding:0 14px}
-.player .btn.ghost{background:transparent;color:#fff;border-color:#555}
-.no-audio [data-play],.no-audio .play{display:none}
-@media(max-width:900px){.lead{grid-column:1/-1;grid-row:auto;padding-right:0}.side,.rest{grid-column:span 6}.grid>.side:nth-child(2){border-top:1px solid var(--rule)}}
-@media(max-width:600px){.side,.rest{grid-column:1/-1}.shead .btn{margin-left:0}nav.jump{margin-left:0}.sheet{padding-bottom:120px}}
+.eq{display:flex;align-items:flex-end;gap:3px;height:18px;flex:none}
+.eq i{width:3px;height:100%;border-radius:1px;background:#ff5a64;transform-origin:bottom;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.player[data-st=paused] .eq i{animation-play-state:paused}
+.pl-txt{flex:1;display:flex;flex-direction:column;line-height:1.3;overflow:hidden}
+.pl-txt small{font-size:11.5px;color:#b8b8b8}
+#pl-label{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid #fff;background:#fff;color:#111;cursor:pointer}
+.rb.ghost{background:transparent;color:#fff;border-color:#555}
+.rb svg{width:16px;height:16px}
+.no-audio [data-play],.no-audio .audio{display:none}
+@media(prefers-reduced-motion:reduce){.sheet,.dot.live,.sk{animation:none}.eq i{animation:none;transform:scaleY(.6)}.topbar,.meter i{transition:none}}
+@media(max-width:900px){.lead{grid-column:1/-1;grid-row:auto;padding-right:0}.side,.rest{grid-column:span 6}.grid>.side:nth-child(2){border-top:1px solid var(--rule)}footer .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){.kick{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;text-align:center}.side,.rest{grid-column:1/-1}nav.jump{margin-left:0}.dek p+p,#tbProg{display:none}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:10px}.pos{display:none}}
+@media print{.topbar,.player,.veil,[data-play],nav.jump,.prog{display:none!important}.world{background:#fff;--ink:#111;--mute:#555;--rule:#ccc;--bg:#fff;--acc:#c8102e}body{padding:0}.story{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header class="band mast">
+<div class="topbar" id="topbar"><div class="wrap"><a class="nm" href="#top">Revista presei</a><a class="tl" href="#romania">România</a><a class="tl" href="#lumea">Lumea</a><span id="tbProg"></span></div></div>
+
+<header class="band mast" id="top">
   <div class="wrap">
-    <div class="kick"><span id="today">Azi</span><span><b>Ediția de 24 de ore</b> · România și lumea</span></div>
+    <div class="kick"><span id="today">Azi</span><span id="edName">Ediția de 24 de ore</span><span id="nextEd"></span></div>
     <h1>Revista presei</h1>
+    <p class="tag">Ce contează azi în România și în lume, rezumat în română, cu sursa la vedere</p>
     <div class="status">
       <span id="upd"><span class="dot"></span>Se încarcă ediția…</span>
       <span id="srcCount"></span>
-      <nav class="jump" aria-label="Secțiuni"><a href="#romania">România <span id="nRo"></span></a><a href="#lumea">Lumea <span id="nWo"></span></a></nav>
+      <span class="prog" id="prog" hidden><span class="meter" aria-hidden="true"><i id="progBar"></i></span><span id="progTxt"></span></span>
+      <nav class="jump" aria-label="Secțiuni"><a href="#romania">România <span class="n" id="nRo"></span></a><a href="#lumea">Lumea <span class="n" id="nWo"></span></a></nav>
     </div>
     <div id="stale" class="stale" hidden></div>
   </div>
@@ -116,33 +198,35 @@ select{min-height:44px;font:16px var(--sans);padding:0 10px;border:1px solid var
 <main>
   <section class="band" id="romania" aria-labelledby="h-ro">
     <div class="wrap">
-      <div class="shead"><h2 id="h-ro">România</h2><p>Cele mai importante știri din ultimele 24 de ore, în ordinea importanței</p>
-        <button class="btn" data-play="ro" data-sec="ro" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Ascultă titlurile</button></div>
-      <div class="grid" id="roGrid"><div class="state" id="roState"><h3>Se încarcă ediția…</h3><p>Știrile apar aici imediat ce sunt citite din arhiva revistei.</p></div></div>
+      <div class="shead"><div><p class="eyebrow" id="eyRo">Prima pagină</p><h2 id="h-ro">România</h2><p class="desc">Cele mai importante știri din ultimele 24 de ore, în ordinea importanței</p></div>
+        <button class="btn" data-play="ro" data-sec="ro" type="button"><svg class="i-pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pa" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>Ascultă titlurile<span class="dur" id="durRo"></span></button></div>
+      <div class="grid" id="roGrid" aria-busy="true"></div>
     </div>
   </section>
 
   <section class="band world" id="lumea" aria-labelledby="h-wo">
     <div class="wrap">
-      <div class="shead"><h2 id="h-wo">Lumea</h2><p>Revista presei internaționale, rezumată în română</p>
-        <button class="btn" data-play="wo" data-sec="wo" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Ascultă titlurile</button></div>
-      <div class="grid" id="woGrid"><div class="state"><h3>Se încarcă…</h3></div></div>
+      <div class="shead"><div><p class="eyebrow" id="eyWo">Internațional</p><h2 id="h-wo">Lumea</h2><p class="desc">Revista presei internaționale, rezumată în română</p></div>
+        <button class="btn" data-play="wo" data-sec="wo" type="button"><svg class="i-pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pa" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>Ascultă titlurile<span class="dur" id="durWo"></span></button></div>
+      <div class="grid" id="woGrid" aria-busy="true"></div>
     </div>
   </section>
 </main>
 
 <footer class="band">
   <div class="wrap">
-    <h2>Cum se face revista</h2>
-    <p>Claude citește feed-urile publice ale publicațiilor de mai jos și alege știrile relatate de cele mai multe redacții sau cu cel mai mare impact. Scrie apoi rezumatul în română numai din ce spune sursa. Fiecare știre are linkul la articolul original: verifică acolo orice te surprinde.</p>
-    <p id="srcLabel">Surse citite în această ediție:</p>
-    <ul class="srcs" id="srcList"></ul>
+    <div>
+      <h2>Cum se face revista</h2>
+      <p>Claude citește feed-urile publice ale publicațiilor din listă și alege știrile relatate de cele mai multe redacții sau cu cel mai mare impact. Scrie apoi rezumatul în română numai din ce spune sursa. Fiecare știre are linkul la articolul original: verifică acolo orice te surprinde.</p>
+      <p>Punctele de sub fiecare știre arată câte redacții din listă au relatat-o. Ediții noi apar zilnic în jurul orelor 06:45, 12:45 și 20:45, ora României.</p>
+    </div>
+    <div id="srcList"></div>
   </div>
 </footer>
 
 <div class="veil" id="veil" hidden><aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title"></aside></div>
 
-<div class="player" id="player" hidden role="status"><span id="pl-label"></span><button class="btn" id="pl-toggle" type="button">Pauză</button><button class="btn ghost" id="pl-stop" type="button">Oprește</button></div>
+<div class="player" id="player" hidden role="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-txt"><small id="pl-sub"></small><span id="pl-label"></span></span><button class="rb" id="pl-toggle" type="button" aria-label="Pauză"></button><button class="rb ghost" id="pl-stop" type="button" aria-label="Oprește"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor"/></svg></button></div>
 
 <script>
 {
@@ -150,8 +234,12 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u);
 const S={ro:[],wo:[],list:[],cur:-1,read:new Set(),tts:null,rate:1,voice:''};
-const P={state:'idle',key:'',tok:0,engine:''};
+const P={state:'idle',key:'',tok:0,engine:'',now:-1};
+/* Edition times of the scheduled task, Romanian time, in minutes after midnight (06:45, 12:45, 20:45). */
+const SCHED=[405,765,1245];
+let seen0=null;
 try{S.read=new Set(JSON.parse(localStorage.getItem('rp-read')||'[]'))}catch(e){}
+try{const v=localStorage.getItem('rp-seen');if(v)seen0=new Set(JSON.parse(v))}catch(e){}
 try{const r=parseFloat(localStorage.getItem('rp-rate'));if(r>=0.7&&r<=1.5)S.rate=r}catch(e){}
 try{S.voice=localStorage.getItem('rp-voice')||''}catch(e){}
 const saveRead=()=>{try{localStorage.setItem('rp-read',JSON.stringify([...S.read].slice(-400)))}catch(e){}};
@@ -164,17 +252,43 @@ function ago(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math
   const h=Math.round(m/60);if(h<24)return h===1?'acum o oră':'acum '+h+de(h)+'ore';
   const d=Math.round(h/24);return d===1?'ieri':'acum '+d+de(d)+'zile'}
 const surse=n=>n===1?'o sursă':n+de(n)+'surse';
+const stiri=n=>n===1?'o știre':n+de(n)+'știri';
+const words=t=>String(t).split(/\s+/).filter(Boolean).length;
+const mins=w=>Math.max(1,Math.round(w/150/S.rate))+' min';
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function buc(d){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Bucharest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);
+  const g=t=>+p.find(x=>x.type===t).value;return g('hour')*60+g('minute')}catch(e){return d.getHours()*60+d.getMinutes()}}
+
+function nextEd(){const now=buc(new Date()),nx=SCHED.find(x=>x>now);
+  $('#nextEd').textContent='Următoarea ediție: '+(nx===undefined?'mâine, ~'+hm(SCHED[0]):'~'+hm(nx))}
+nextEd();
 
 function norm(x,i){x=x&&typeof x==='object'?x:{};return{id:String(x.id||x.url||('s'+i)),rank:parseInt(x.rank,10)||i+1,title:String(x.title||''),summary:String(x.summary||''),source:String(x.source||''),country:String(x.country||'').slice(0,4),url:okUrl(x.url)?x.url:'',published:String(x.publishedAt||''),cat:String(x.category||''),also:Array.isArray(x.alsoReportedBy)?x.alsoReportedBy.map(String).slice(0,10):[],orig:String(x.originalTitle||''),lang:String(x.originalLang||'')}}
+const paras=s=>s.summary.split(/\n+/).map(p=>p.trim()).filter(Boolean);
+const srcChip=s=>`<span class="src" title="Sursa: ${esc(s.source)}">${esc(s.source)}${s.country?`<b>${esc(s.country)}</b>`:''}</span>`;
+function cov(s){const n=1+s.also.length;
+  return `<span class="cov" title="${n===1?'Doar această sursă a relatat știrea în ediția curentă':'Relatată de '+n+' surse din lista revistei'}"><span class="dots" aria-hidden="true">${[0,1,2,3,4].map(k=>`<i${k<n?' class="on"':''}></i>`).join('')}</span>${surse(n)}</span>`}
 
-function card(s,kind,idx){
-  return `<article class="story ${kind}${S.read.has(s.id)?' read':''}" tabindex="0" role="button" data-i="${idx}">
-  <div class="top"><span class="rk">${s.rank}</span>${s.cat?`<span class="cat">${esc(s.cat)}</span>`:''}<span class="src" title="Sursa: ${esc(s.source)}">${esc(s.source)}${s.country?`<b>${esc(s.country)}</b>`:''}</span></div>
-  <h3>${esc(s.title)}</h3>${kind==='lead'&&s.summary?`<p class="dek">${esc(s.summary.split('\n')[0])}</p>`:''}
-  <p class="meta">${esc(ago(s.published))}${s.also.length?` · relatat și de încă ${surse(s.also.length)}`:''}</p></article>`}
+function card(s,kind,idx,j){
+  const P0=paras(s),cls=['story',kind];
+  if(S.read.has(s.id))cls.push('read');if(P.now===idx)cls.push('now');
+  if(kind!=='lead'){if(kind==='side'||(j-4)%3)cls.push('r3');if(j%2===0)cls.push('r2')}
+  return `<article class="${cls.join(' ')}" tabindex="0" role="button" data-i="${idx}">
+  <div class="top"><span class="rk">${s.rank}</span>${s.cat?`<span class="cat">${esc(s.cat)}</span>`:''}${seen0&&!seen0.has(s.id)?'<span class="new">Nou</span>':''}${srcChip(s)}</div>
+  <h3>${esc(s.title)}</h3>${kind==='lead'&&P0.length?`<div class="dek">${P0.slice(0,2).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}${kind==='side'&&P0.length?`<p class="tease">${esc(P0[0])}</p>`:''}
+  <p class="meta"><span>${esc(ago(s.published))}</span>${cov(s)}<span class="rd">✓ citită</span></p></article>`}
 
-function section(el,items,off){
-  el.innerHTML=items.length?items.map((s,j)=>card(s,j===0?'lead':j<4?'side':'rest',off+j)).join(''):'<p class="none">Nicio știre în această secțiune în ediția curentă.</p>'}
+function section(el,items,off){el.removeAttribute('aria-busy');
+  el.innerHTML=items.length?items.map((s,j)=>card(s,j===0?'lead':j<4?'side':'rest',off+j,j)).join(''):'<p class="none">Nicio știre în această secțiune în ediția curentă.</p>'}
+function skel(){const ph=(k,b)=>`<div class="ph ${k}" aria-hidden="true">${b}</div>`;
+  return ph('lead','<i class="sk s"></i><i class="sk T"></i><i class="sk T w7"></i><i class="sk"></i><i class="sk"></i><i class="sk w7"></i>')+
+    [1,2,3].map(()=>ph('side','<i class="sk s"></i><i class="sk t"></i><i class="sk t w7"></i><i class="sk"></i>')).join('')+
+    [1,2,3].map(()=>ph('rest','<i class="sk s"></i><i class="sk t"></i><i class="sk t w7"></i>')).join('')+'<p class="sr">Se încarcă ediția…</p>'}
+$('#roGrid').innerHTML=skel();$('#woGrid').innerHTML=skel();
+
+function progress(){const n=S.list.length,r=S.list.filter(s=>S.read.has(s.id)).length;
+  $('#prog').hidden=!n;$('#progTxt').textContent=n&&r===n?'Ai citit toată revista ✓':'Ai citit '+r+' din '+n;
+  $('#progBar').style.width=(n?r/n*100:0)+'%';$('#tbProg').textContent=n?r+'/'+n+' citite':''}
 
 function render(d){
   d=d&&typeof d==='object'?d:{};
@@ -182,16 +296,24 @@ function render(d){
   S.wo=(Array.isArray(d.world)?d.world:[]).map(norm).sort((a,b)=>a.rank-b.rank);
   S.list=[...S.ro,...S.wo];
   section($('#roGrid'),S.ro,0);section($('#woGrid'),S.wo,S.ro.length);
-  $('#nRo').textContent=S.ro.length?'('+S.ro.length+')':'';$('#nWo').textContent=S.wo.length?'('+S.wo.length+')':'';
-  const t=Date.parse(d.updatedAt);
-  $('#upd').innerHTML='<span class="dot"></span>'+esc(t?'Actualizat '+ago(d.updatedAt)+', la '+new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):'Ediție fără oră de actualizare');
+  $('#nRo').textContent=S.ro.length||'';$('#nWo').textContent=S.wo.length||'';
+  $('#eyRo').textContent='Prima pagină'+(S.ro.length?' · '+stiri(S.ro.length):'');
+  $('#eyWo').textContent='Internațional'+(S.wo.length?' · '+stiri(S.wo.length):'');
+  const hw=a=>a.reduce((n,s)=>n+words(s.title)+4,4);
+  $('#durRo').textContent=S.ro.length?' · '+mins(hw(S.ro)):'';$('#durWo').textContent=S.wo.length?' · '+mins(hw(S.wo)):'';
+  const t=Date.parse(d.updatedAt),fresh=t&&Date.now()-t<3*36e5;
+  $('#upd').innerHTML=`<span class="dot${fresh?' live':''}"></span>`+esc(t?'Actualizat '+ago(d.updatedAt)+', la '+new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):'Ediție fără oră de actualizare');
+  if(t){const m=buc(new Date(t));$('#edName').textContent='Ediția de '+(m<600?'dimineață':m<960?'prânz':'seară')}
+  nextEd();
   const src=Array.isArray(d.sources)?d.sources.filter(x=>x&&x.name):[];
   const ok=src.filter(x=>x.ok!==false).length;
   $('#srcCount').textContent=src.length?ok+' din '+surse(src.length)+' citite':'';
-  $('#srcList').innerHTML=src.map(x=>`<li class="${x.ok===false?'off':''}" title="${x.ok===false?'Nu a putut fi citită în această ediție':''}">${esc(x.name)}${x.country?' · '+esc(x.country):''}</li>`).join('');
-  $('#srcLabel').hidden=!src.length;
+  const grp=(h,a)=>a.length?`<h3>${h}</h3><ul class="srcs">${a.map(x=>`<li${x.ok===false?' class="off" title="Nu a putut fi citită în această ediție"':''}>${esc(x.name)}${x.country?`<b>${esc(x.country)}</b>`:''}</li>`).join('')}</ul>`:'';
+  $('#srcList').innerHTML=src.length?grp('Surse din România',src.filter(x=>x.country==='RO'))+grp('Surse internaționale',src.filter(x=>x.country!=='RO')):'';
   const st=$('#stale');const hrs=t?(Date.now()-t)/36e5:0;
   st.hidden=!(hrs>12);if(hrs>12)st.textContent='Atenție: ediția are '+Math.round(hrs)+de(Math.round(hrs))+'ore. Actualizarea automată pare să nu fi rulat; știrile de mai jos pot fi depășite.';
+  progress();
+  try{localStorage.setItem('rp-seen',JSON.stringify([...new Set([...(seen0||[]),...S.list.map(s=>s.id)])].slice(-400)))}catch(e){}
 }
 
 function showState(kind){
@@ -200,34 +322,41 @@ function showState(kind){
     error:['Ediția nu a putut fi citită','Arhiva revistei a răspuns cu o eroare. Reîncarcă pagina peste câteva minute.'],
     offline:['Ediția se vede doar în Claude','Deschide pagina din contul tău Claude, autentificat, ca să citești ediția curentă.']}[kind];
   if(S.list.length&&kind==='slow')return;
+  for(const g of ['#roGrid','#woGrid'])$(g).removeAttribute('aria-busy');
   $('#roGrid').innerHTML=`<div class="state"><h3>${M[0]}</h3><p>${M[1]}</p></div>`;
   $('#woGrid').innerHTML='<div class="state"><p>Secțiunea internațională apare împreună cu ediția.</p></div>';
   $('#upd').innerHTML='<span class="dot"></span>'+M[0];
 }
 
 /* ---------- reading sheet ---------- */
-const ic={play:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',ext:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 5 11M3 6v7h7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'};
+const ic={play:'<svg class="i-pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',pause:'<svg class="i-pa" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>',ext:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 5 11M3 6v7h7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',link:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 9.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2L8.5 3.8M9 6.5a3 3 0 0 0-4.2 0L2.5 8.8A3 3 0 0 0 6.7 13l.8-.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'};
 function openStory(i){
   const s=S.list[i];if(!s)return;S.cur=i;
-  if(!S.read.has(s.id)){S.read.add(s.id);saveRead();const c=document.querySelector(`.story[data-i="${i}"]`);if(c)c.classList.add('read')}
-  const world=i>=S.ro.length,sec=world?S.wo:S.ro,pos=world?i-S.ro.length:i;
-  const paras=s.summary.split(/\n+/).filter(Boolean);
-  $('#sheet').innerHTML=`<div class="sh-top"><span class="src">${esc(s.source)}${s.country?`<b>${esc(s.country)}</b>`:''}</span><button class="x" id="sh-close" type="button" aria-label="Închide">×</button></div>
-  <p class="meta">${world?'Lumea':'România'} · locul ${s.rank}${s.cat?' · '+esc(s.cat):''}${s.published?' · '+esc(ago(s.published)):''}</p>
+  if(!S.read.has(s.id)){S.read.add(s.id);saveRead();const c=document.querySelector(`.story[data-i="${i}"]`);if(c)c.classList.add('read');progress()}
+  const world=i>=S.ro.length,sec=world?S.wo:S.ro,pos=world?i-S.ro.length:i,pr=sec[pos-1],nx=sec[pos+1],P0=paras(s);
+  const when=s.published&&Date.parse(s.published)?new Date(Date.parse(s.published)).toLocaleString('ro-RO',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+  $('#sheet').innerHTML=`<div class="sh-top">${srcChip(s)}<span class="pos">${world?'Lumea':'România'} · ${pos+1} / ${sec.length}</span><button class="x" id="sh-close" type="button" aria-label="Închide">×</button></div>
+  <p class="eyebrow">Locul ${s.rank}${s.cat?' · '+esc(s.cat):''}</p>
   <h2 id="sh-title">${esc(s.title)}</h2>
-  <div class="play"><button class="btn solid" data-play="st${i}" id="sh-play" type="button">${ic.play}Ascultă rezumatul în română</button>
-  <label id="sh-voice-l" hidden><span class="cat">Voce </span><select id="sh-voice"></select></label>
-  <label><span class="cat">Viteză </span><select id="sh-rate">${[0.85,1,1.15,1.3].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${String(r).replace('.',',')}×</option>`).join('')}</select></label></div>
-  <div class="sum">${paras.length?paras.map(p=>`<p>${esc(p)}</p>`).join(''):'<p>Rezumatul lipsește pentru această știre. Citește articolul la sursă.</p>'}</div>
-  ${s.url?`<p><a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Citește articolul la ${esc(s.source||'sursă')} ${ic.ext}</a></p>`:''}
-  <dl class="facts"><dt>Sursa</dt><dd>${esc(s.source)}${s.country?' ('+esc(s.country)+')':''}${s.published&&Date.parse(s.published)?', publicat '+esc(new Date(Date.parse(s.published)).toLocaleString('ro-RO',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})):''}</dd>
+  <div class="audio"><button class="pbtn" data-play="st${i}" id="sh-play" type="button" aria-label="Ascultă rezumatul în română">${ic.play}${ic.pause}</button>
+    <div class="ainfo"><b>Ascultă rezumatul</b><span>în română · aprox. ${mins(words(s.title+' '+s.summary)+3)}</span></div>
+    <div class="aset"><label id="sh-voice-l" hidden>Voce<select id="sh-voice"></select></label>
+    <label>Viteză<select id="sh-rate">${[0.85,1,1.15,1.3].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${String(r).replace('.',',')}×</option>`).join('')}</select></label></div></div>
+  <div class="sum">${P0.length?P0.map(p=>`<p>${esc(p)}</p>`).join(''):'<p>Rezumatul lipsește pentru această știre. Citește articolul la sursă.</p>'}</div>
+  ${s.url?`<div class="acts"><a class="btn solid" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Citește articolul la ${esc(s.source||'sursă')} ${ic.ext}</a><button class="btn" id="sh-copy" type="button">${ic.link}<span>Copiază linkul</span></button></div>`:''}
+  <dl class="facts"><dt>Sursa</dt><dd>${esc(s.source)}${s.country?' ('+esc(s.country)+')':''}${when?', publicat '+esc(when)+' ('+esc(ago(s.published))+')':''}</dd>
   ${s.orig&&s.orig!==s.title?`<dt>Titlul original${s.lang?' ('+esc(s.lang)+')':''}</dt><dd>${esc(s.orig)}</dd>`:''}
-  ${s.also.length?`<dt>Relatat și de</dt><dd>${esc(s.also.join(', '))}</dd>`:'<dt>Relatat și de</dt><dd>Nicio altă sursă din listă nu a relatat-o în ediția curentă.</dd>'}</dl>
+  <dt>Acoperire</dt><dd>${cov(s)}</dd>
+  <dt>Relatat și de</dt><dd>${s.also.length?esc(s.also.join(', ')):'Nicio altă sursă din listă nu a relatat-o în ediția curentă.'}</dd></dl>
   <p class="note">Rezumat scris de Claude doar din materialul sursei. Pentru detalii, citate exacte și context, deschide articolul original.</p>
-  <div class="pn"><button class="btn" id="sh-prev" type="button"${pos<=0?' disabled':''}>← Anterioara</button><button class="btn" id="sh-next" type="button"${pos>=sec.length-1?' disabled':''}>Următoarea →</button></div>`;
+  <div class="pn"><button id="sh-prev" type="button"${pr?'':' disabled'}><small>← Anterioara</small><span>${pr?esc(pr.title):'Aceasta e prima știre'}</span></button><button id="sh-next" type="button"${nx?'':' disabled'}><small>Următoarea →</small><span>${nx?esc(nx.title):'Aceasta e ultima știre'}</span></button></div>`;
   $('#veil').hidden=false;document.body.classList.add('lock');$('#sheet').scrollTop=0;$('#sh-close').focus();fillVoices();syncPlay();
 }
 function closeStory(){if($('#veil').hidden)return;$('#veil').hidden=true;document.body.classList.remove('lock');const c=document.querySelector(`.story[data-i="${S.cur}"]`);if(c)c.focus()}
+async function copyLink(btn){const s=S.list[S.cur],l=btn.querySelector('span');if(!s||!s.url)return;
+  try{await navigator.clipboard.writeText(s.url);l.textContent='Link copiat ✓'}
+  catch(e){try{await navigator.share({title:s.title,url:s.url});l.textContent='Trimis ✓'}catch(x){if(!(x&&x.name==='AbortError'))l.textContent='Copierea nu e permisă aici'}}
+  setTimeout(()=>{if(l.isConnected)l.textContent='Copiază linkul'},2500)}
 
 /* ---------- audio ---------- */
 /* Voices: the device's own Romanian voices come first and are the default (native Romanian
@@ -243,20 +372,28 @@ function curVoice(){const L=voiceList();return L.some(x=>x.id===S.voice)?S.voice
 function fillVoices(){const sel=$('#sh-voice');if(!sel)return;const L=voiceList(),c=curVoice();
   sel.innerHTML=L.map(x=>`<option value="${esc(x.id)}"${x.id===c?' selected':''}>${esc(x.label)}</option>`).join('');
   $('#sh-voice-l').hidden=L.length<2}
-function setState(st){P.state=st;$('#player').hidden=st==='idle';$('#pl-toggle').textContent=st==='paused'?'Continuă':'Pauză';if(st==='idle')P.key='';syncPlay()}
-function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.setAttribute('aria-pressed',String(P.state!=='idle'&&b.dataset.play===P.key)))}
-async function play(lines,label,key){
-  stopAudio();const tok=++P.tok;P.key=key;$('#pl-label').textContent=label;
+function setNow(i){P.now=i;document.querySelectorAll('.story.now').forEach(c=>c.classList.remove('now'));const c=document.querySelector(`.story[data-i="${i}"]`);if(c&&i>=0)c.classList.add('now')}
+function setState(st){P.state=st;const pl=$('#player');pl.hidden=st==='idle';pl.dataset.st=st;
+  const t=$('#pl-toggle');t.innerHTML=st==='paused'?ic.play:ic.pause.replace('i-pa','');t.setAttribute('aria-label',st==='paused'?'Continuă':'Pauză');
+  if(st==='idle'){P.key='';setNow(-1)}syncPlay()}
+function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=P.state!=='idle'&&b.dataset.play===P.key;b.setAttribute('aria-pressed',String(on));b.dataset.st=on?P.state:'idle'})}
+/* Section readings: line n0 is the intro, line nK is story K; the player follows along. */
+function lineStart(id){const m=/^n(\d+)$/.exec(String(id||''));if(!m||(P.key!=='ro'&&P.key!=='wo'))return;
+  const k=+m[1],items=P.key==='ro'?S.ro:S.wo,s=items[k-1];if(!s)return;
+  $('#pl-sub').textContent='Știrea '+k+' din '+items.length;$('#pl-label').textContent=s.title;setNow((P.key==='ro'?0:S.ro.length)+k-1)}
+async function play(lines,label,key,sub){
+  stopAudio();const tok=++P.tok;P.key=key;$('#pl-label').textContent=label;$('#pl-sub').textContent=sub;
   lines=lines.map(t=>t.slice(0,1990)).filter(Boolean);
   const choice=curVoice();
   if(S.tts&&(choice.startsWith('claude:')||!('speechSynthesis' in window))){P.engine='claude';setState('speaking');
     const vn=choice.startsWith('claude:')?choice.slice(7):'';
-    try{await S.tts.speak(lines.map(text=>({text,language:'ro'})),Object.assign({language:'ro',rate:S.rate},vn?{voice:vn}:{}))}
+    try{await S.tts.speak(lines.map((text,n)=>({text,language:'ro',id:'n'+n})),Object.assign({language:'ro',rate:S.rate},vn?{voice:vn}:{}))}
     catch(e){const c=e&&e.code;if(c==='not_granted'){S.tts=null;checkAudio()}else if(c==='rate_limited'){$('#pl-label').textContent='Prea multe cereri audio. Încearcă peste un minut.';return setTimeout(()=>{if(tok===P.tok)setState('idle')},3000)}}
     finally{if(tok===P.tok&&P.state!=='idle')setState('idle')}
   }else if('speechSynthesis' in window){P.engine='dev';
     const all=devVoices();const v=all.find(x=>'dev:'+x.voiceURI===choice)||all[0]||null;speechSynthesis.cancel();
     lines.forEach((t,n)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ro-RO';try{if(v)u.voice=v}catch(x){}u.rate=S.rate;
+      u.onstart=()=>{if(tok===P.tok)lineStart('n'+n)};
       if(n===lines.length-1)u.onend=()=>{if(tok===P.tok)setState('idle')};u.onerror=()=>{if(tok===P.tok)setState('idle')};speechSynthesis.speak(u)});
     setState('speaking');
   }
@@ -269,10 +406,10 @@ function togglePause(){
 function checkAudio(){document.body.classList.toggle('no-audio',!S.tts&&!('speechSynthesis' in window))}
 function playStory(i){const s=S.list[i];if(!s)return;
   if(P.key==='st'+i&&P.state!=='idle')return togglePause();
-  play([s.title+'.',s.summary||'Rezumatul lipsește.','Sursa: '+s.source+'.'],'Se citește: '+s.title,'st'+i)}
+  play([s.title+'.',s.summary||'Rezumatul lipsește.','Sursa: '+s.source+'.'],s.title,'st'+i,'Rezumat · '+s.source);setNow(i)}
 function playSection(sec){const items=sec==='ro'?S.ro:S.wo;if(!items.length)return;
   if(P.key===sec&&P.state!=='idle')return togglePause();
-  play([(sec==='ro'?'Titlurile zilei din România.':'Titlurile zilei din lume.'),...items.map((s,n)=>'Știrea '+(n+1)+'. '+s.title+'. Sursa: '+s.source+'.')],sec==='ro'?'Titlurile din România':'Titlurile din lume',sec)}
+  play([(sec==='ro'?'Titlurile zilei din România.':'Titlurile zilei din lume.'),...items.map((s,n)=>'Știrea '+(n+1)+'. '+s.title+'. Sursa: '+s.source+'.')],'Introducere',sec,sec==='ro'?'Titlurile din România':'Titlurile din lume')}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -280,6 +417,7 @@ document.addEventListener('click',e=>{
   const st=e.target.closest('.story');if(st){openStory(+st.dataset.i);return}
   if(e.target.id==='veil'||e.target.closest('#sh-close')){closeStory();return}
   if(e.target.closest('#sh-play')){playStory(S.cur);return}
+  if(e.target.closest('#sh-copy')){copyLink(e.target.closest('#sh-copy'));return}
   if(e.target.closest('#sh-prev')){openStory(S.cur-1);return}
   if(e.target.closest('#sh-next')){openStory(S.cur+1);return}
   if(e.target.closest('#pl-toggle')){togglePause();return}
@@ -298,11 +436,15 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'&&!$('#sh-prev').disabled)openStory(S.cur-1);
 });
 setInterval(()=>{if(S.lastData)render(S.lastData)},120000);
+try{new IntersectionObserver(([en])=>$('#topbar').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0)).observe($('.status'))}catch(e){}
 
 /* ---------- capabilities ---------- */
 checkAudio();
 function cap(name){return new Promise(res=>{let n=0;const go=()=>{if(window.claude&&typeof window.claude.use==='function')Promise.resolve(window.claude.use(name)).then(res,()=>res(null));else if(++n>30)res(null);else setTimeout(go,100)};go()})}
-cap('tts').then(t=>{if(t){S.tts=t;try{t.onState(({state})=>{if(P.state==='idle'||P.engine!=='claude')return;if(state==='paused')setState('paused');else if(state==='speaking')setState('speaking')})}catch(e){}}checkAudio();fillVoices()});
+cap('tts').then(t=>{if(t){S.tts=t;
+  try{t.onState(({state})=>{if(P.state==='idle'||P.engine!=='claude')return;if(state==='paused')setState('paused');else if(state==='speaking')setState('speaking')})}catch(e){}
+  try{t.onLine(({id})=>{if(P.engine==='claude')lineStart(id)})}catch(e){}}
+  checkAudio();fillVoices()});
 try{speechSynthesis.addEventListener('voiceschanged',fillVoices);speechSynthesis.getVoices()}catch(e){}
 cap('db').then(db=>{
   if(!db){showState('offline');return}
