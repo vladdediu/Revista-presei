@@ -1,8 +1,11 @@
-"""Descarcă feed-urile din tools/feeds.json și păstrează articolele din ultimele N ore.
+"""Descarcă feed-urile și păstrează articolele din ultimele N ore.
 
-Folosire:  python3 -I tools/fetch.py OUT_DIR [ORE=24]
-Scrie:     OUT_DIR/all.json      (articolele, cu id numeric)
-           OUT_DIR/sources.json  (fiecare sursă: name, country, ok, items)
+Folosire:  python3 -I tools/fetch.py OUT_DIR [ORE=24] [CONFIG=tools/feeds.json]
+           CONFIG e tools/feeds.json (prima pagină) sau tools/subiecte.json (suplimentele pe subiecte).
+Scrie:     OUT_DIR/all.json      (articolele, cu id numeric; la subiecte, și lista "topics")
+           OUT_DIR/sources.json  (fiecare feed: name, country, ok, items)
+           OUT_DIR/topics.json   (doar la subiecte: cheia, numele și sursele citite pentru fiecare subiect)
+Un articol care apare în mai multe feed-uri e păstrat o singură dată, cu subiectele adunate.
 """
 import html
 import json
@@ -73,7 +76,11 @@ def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "out"
     hours = float(sys.argv[2]) if len(sys.argv) > 2 else 24
     os.makedirs(os.path.join(out, "feeds"), exist_ok=True)
-    feeds = json.load(open(os.path.join(HERE, "feeds.json"), encoding="utf-8"))
+    cfg_path = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "feeds.json")
+    cfg = json.load(open(cfg_path, encoding="utf-8"))
+    topics = cfg.get("topics", []) if isinstance(cfg, dict) else []
+    feeds = cfg["feeds"] if isinstance(cfg, dict) else cfg
+    by_link = {}
     now = datetime.now(timezone.utc)
     cut = now - timedelta(hours=hours)
     items, sources = [], []
@@ -87,7 +94,6 @@ def main():
             except Exception as e:
                 err = f"XML invalid: {e}"
         if not err:
-            seen = set()
             for it in root.iter():
                 if local(it.tag) not in ("item", "entry"):
                     continue
@@ -101,24 +107,46 @@ def main():
                 d = parse_date(fields.get("pubDate") or fields.get("date")
                                or fields.get("published") or fields.get("updated"))
                 link = (fields.get("link") or "").strip()
-                if not d or d < cut or d > now + timedelta(hours=2) or not link.startswith("https://") or link in seen:
+                if not d or d < cut or d > now + timedelta(hours=2) or not link.startswith("https://"):
                     continue
-                seen.add(link)
-                items.append({
-                    "src": f["name"], "cc": f["country"], "sec": f["section"],
+                if link in by_link:
+                    o = by_link[link]
+                    o["topics"] = sorted(set(o.get("topics", [])) | set(f.get("topics", [])))
+                    continue
+                o = {
+                    "src": f["name"], "cc": f["country"],
+                    "sec": f.get("section") or ("ro" if f["country"] == "RO" else "w"),
                     "t": d.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "title": text(fields.get("title")), "url": link,
                     "desc": text(fields.get("description") or fields.get("summary"))[:700],
                     "body": text(fields.get("encoded"))[:3000],
-                })
+                }
+                if f.get("topics"):
+                    o["topics"] = list(f["topics"])
+                by_link[link] = o
+                items.append(o)
                 n += 1
+        label = f["name"] + (" · " + f["label"] if f.get("label") else "")
         sources.append({"name": f["name"], "country": f["country"], "ok": err is None, "items": n,
+                        **({"feed": f["label"]} if f.get("label") else {}),
+                        **({"topics": f["topics"]} if f.get("topics") else {}),
                         **({"error": err} if err else {})})
-        print(f"{'OK ' if not err else 'EȘEC'} {f['name']:<26} {n:>4} articole{'  — ' + err if err else ''}")
+        print(f"{'OK ' if not err else 'EȘEC'} {label:<40} {n:>4} articole{'  — ' + err if err else ''}")
     for i, o in enumerate(items):
         o["id"] = i
     json.dump(items, open(os.path.join(out, "all.json"), "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(sources, open(os.path.join(out, "sources.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if topics:
+        summary = []
+        for t in topics:
+            names = []
+            for s_ in sources:
+                if s_["ok"] and t["key"] in s_.get("topics", []) and s_["name"] not in names:
+                    names.append(s_["name"])
+            summary.append({"key": t["key"], "name": t["name"], "sources": names,
+                            "items": sum(1 for o in items if t["key"] in o.get("topics", []))})
+            print(f"Subiect {t['name']:<26} {summary[-1]['items']:>4} articole din {len(names)} redacții")
+        json.dump(summary, open(os.path.join(out, "topics.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     ok = sum(s["ok"] for s in sources)
     print(f"\nSurse citite: {ok}/{len(sources)}  ·  articole din ultimele {hours:g} ore: {len(items)}"
           f"  ·  ora UTC: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}")
