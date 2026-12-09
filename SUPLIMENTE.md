@@ -50,6 +50,8 @@ Grupează titlurile: aceeași întâmplare, relatată de mai multe redacții, e 
 
 Reguli de amestec:
 - Pune **știri românești și internaționale**. La Bani & consum, Educație și Sport, cele românești au prioritate. La AI și Știință, cele internaționale sunt de obicei mai multe; e în regulă.
+- **Cel mult 2 știri din aceeași redacție la un subiect**, când există alternative serioase din alte redacții.
+- **Cel mult o știre pe aceeași temă** într-un subiect. De exemplu, interdicția rețelelor sociale pentru copii în două țări e o singură știre: unește-le sau alege-o pe cea mai importantă.
 - **O știre apare la un singur subiect.** AI are prioritate față de IT pentru orice știre despre inteligență artificială. Clima, poluarea și natura merg la Mediu, nu la Știință.
 - **Dacă un subiect nu are 5 știri serioase, pune mai puține.** Chiar și zero. Nu umple cu știri slabe.
 
@@ -59,7 +61,8 @@ Nu intră:
 - pariuri, cote, ponturi;
 - zvonuri de transfer, bârfe din viața vedetelor, reality show;
 - opinii, editoriale, retrospective;
-- comunicate de firmă fără un fapt nou.
+- comunicate de firmă fără un fapt nou;
+- curiozități fără consecințe: animale filmate în oraș, imagini virale, „cel mai mare…” fără o decizie sau un efect în spate.
 
 Atenție la subiecte:
 - **AI și IT:** anunțurile unei companii despre propriul produs se atribuie explicit („compania spune că…”, „potrivit OpenAI…”). Nu prelua superlativele și cifrele de performanță ca fapte.
