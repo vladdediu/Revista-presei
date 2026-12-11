@@ -4,7 +4,7 @@ O revistă a presei în limba română: top 10 știri din România și top 10 di
 
 ## Cum funcționează
 
-1. Un Claude programat rulează de 3 ori pe zi și urmează [`EDITIE.md`](EDITIE.md). Altul rulează o dată pe zi, dimineața, și urmează [`SUPLIMENTE.md`](SUPLIMENTE.md).
+1. Un Claude programat rulează o dată pe zi, dimineața (06:40, ora României), și urmează [`EDITIE.md`](EDITIE.md). Altul rulează după el (07:20) și urmează [`SUPLIMENTE.md`](SUPLIMENTE.md).
 2. `tools/fetch.py` descarcă feed-urile RSS din [`tools/feeds.json`](tools/feeds.json) și păstrează articolele din ultimele 24 de ore.
 3. Claude alege știrile, citește articolele și scrie rezumatele.
 4. Ediția se salvează în baza de date a paginii: prima pagină în `press/latest`, suplimentele în `press/topics`.

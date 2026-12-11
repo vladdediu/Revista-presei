@@ -239,7 +239,7 @@ select{width:100%;min-height:44px;font:15px var(--sans);padding:0 10px;border:1p
     <div>
       <h2>Cum se face revista</h2>
       <p>Claude citește feed-urile publice ale publicațiilor din listă și alege știrile relatate de cele mai multe redacții sau cu cel mai mare impact. Scrie apoi rezumatul în română numai din ce spune sursa. Fiecare știre are linkul la articolul original: verifică acolo orice te surprinde.</p>
-      <p>Punctele de sub fiecare știre arată câte redacții din listă au relatat-o. Ediții noi apar zilnic în jurul orelor 06:45, 12:45 și 20:45, ora României. Suplimentele pe subiecte se fac o dată pe zi, dimineața, după aceleași reguli.</p>
+      <p>Punctele de sub fiecare știre arată câte redacții din listă au relatat-o. O ediție nouă apare o dată pe zi, dimineața, în jurul orei 06:45, ora României. Suplimentele pe subiecte se fac o dată pe zi, dimineața, după aceleași reguli.</p>
     </div>
     <div id="srcList"></div>
   </div>
@@ -256,8 +256,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const okUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u);
 const S={ro:[],wo:[],tp:[],topics:[],topic:'',list:[],cur:-1,read:new Set(),tts:null,rate:1,voice:'',gotFront:false,gotTp:false};
 const P={state:'idle',key:'',tok:0,engine:'',now:-1};
-/* Edition times of the scheduled task, Romanian time, in minutes after midnight (06:45, 12:45, 20:45). */
-const SCHED=[405,765,1245];
+/* Edition time of the scheduled task, Romanian time, in minutes after midnight (06:45, once a day). */
+const SCHED=[405];
 let seen0=null;
 try{S.read=new Set(JSON.parse(localStorage.getItem('rp-read')||'[]'))}catch(e){}
 try{const v=localStorage.getItem('rp-seen');if(v)seen0=new Set(JSON.parse(v))}catch(e){}
@@ -335,7 +335,7 @@ function render(d){
   const grp=(h,a)=>a.length?`<h3>${h}</h3><ul class="srcs">${a.map(x=>`<li${x.ok===false?' class="off" title="Nu a putut fi citită în această ediție"':''}>${esc(x.name)}${x.country?`<b>${esc(x.country)}</b>`:''}</li>`).join('')}</ul>`:'';
   $('#srcList').innerHTML=src.length?grp('Surse din România',src.filter(x=>x.country==='RO'))+grp('Surse internaționale',src.filter(x=>x.country!=='RO')):'';
   const st=$('#stale');const hrs=t?(Date.now()-t)/36e5:0;
-  st.hidden=!(hrs>12);if(hrs>12)st.textContent='Atenție: ediția are '+Math.round(hrs)+de(Math.round(hrs))+'ore. Actualizarea automată pare să nu fi rulat; știrile de mai jos pot fi depășite.';
+  st.hidden=!(hrs>30);if(hrs>30)st.textContent='Atenție: ediția are '+Math.round(hrs)+de(Math.round(hrs))+'ore. Actualizarea automată pare să nu fi rulat; știrile de mai jos pot fi depășite.';
   drawAll();
 }
 
