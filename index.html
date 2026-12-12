@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Revista presei</title>
-<meta name="claude:search" content="A daily press review that lists the most important news from Romania in the last 24 hours, followed by a world section. Laid out like a broadsheet front page: centred nameplate with the edition of the day, a lead story with drop cap in two columns, ruled columns, red ranking numbers and a dark band for world news. Each story shows its source in the corner, how many outlets reported it, a 'Nou' mark for stories added since the last visit, and opens to a Romanian summary that can be read aloud with a choice of voice and speed. Below the front page, a 'Pe subiecte' section with daily supplements: buttons for eight topics (IT and gadgets, artificial intelligence, science and space, sport, money and consumers, culture, environment and climate, education), each showing up to five stories from Romania and abroad. Includes reading progress, a compact bar while scrolling and a mini audio player.">
+<meta name="claude:search" content="A daily Romanian press review: the top stories from Romania in the last 24 hours, then a world section, laid out like a broadsheet front page with red ranking numbers and a dark world band. Each story shows its source and how many outlets reported it, and opens to a Romanian summary that can be read aloud. A voice panel offers Claude's voices and the device's Romanian voices, each with a one-tap sample, plus reading speed. Below, daily supplements on eight topics. Also called a news digest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -180,7 +180,32 @@ select{width:100%;min-height:44px;font:15px var(--sans);padding:0 10px;border:1p
 .rb{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid #fff;background:#fff;color:#111;cursor:pointer}
 .rb.ghost{background:transparent;color:#fff;border-color:#555}
 .rb svg{width:16px;height:16px}
-.no-audio [data-play],.no-audio .audio{display:none}
+.no-audio [data-play],.no-audio .audio,.no-audio #vbtn,.no-audio #pl-voice{display:none}
+/* voice panel */
+.vveil{z-index:25}
+.vp{width:min(480px,100%)}
+.vp-k{font:600 15px var(--sans)}
+.vgrp{margin:0 0 26px}
+.vgrp h3{font:600 21px/1.2 var(--serif);margin:0 0 4px}
+.vgrp>p{margin:0 0 12px;font-size:14.5px;color:var(--mute)}
+.vopt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;margin:0 0 8px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vopt:hover{border-color:var(--ink)}
+.vopt[aria-checked=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.vdot{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--rule)}
+.vopt[aria-checked=true] .vdot{border:6px solid var(--acc)}
+.vopt>span+span{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.vopt b{font-weight:600}
+.vopt small{font-size:13px;color:var(--mute)}
+.vopt em{font:normal 600 13px var(--sans);color:var(--acc);white-space:nowrap}
+.vnote,.vgrp>p.vnote{margin:0 0 22px;padding:12px 16px;border-left:4px solid var(--acc);background:var(--soft);color:var(--ink);font-size:14.5px;line-height:1.5}
+.vgrp>p.vnote{margin:0 0 12px}.vgrp>p.vnote:last-child{margin:0}
+.vrate{display:flex;flex-direction:column;gap:4px;max-width:220px;font-size:12px;font-weight:600;color:var(--mute)}
+.vtech{font-size:13px;color:var(--mute)}
+.vtech summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.vtech ul{padding-left:18px}
+.vtech code{overflow-wrap:anywhere;font-size:12px}
+.aset .lnk{flex-basis:100%;justify-content:flex-start}
+.lnk{display:inline-flex;align-items:center;background:none;border:0;padding:0;min-height:44px;font:600 14px var(--sans);color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.sheet,.dot.live,.sk{animation:none}.eq i{animation:none;transform:scaleY(.6)}.topbar,.meter i{transition:none}}
 @media(max-width:900px){.lead{grid-column:1/-1;grid-row:auto;padding-right:0}.side,.rest{grid-column:span 6}.grid>.side:nth-child(2){border-top:1px solid var(--rule)}footer .wrap{grid-template-columns:1fr}}
 @media(max-width:600px){.kick{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;text-align:center}.side,.rest{grid-column:1/-1}nav.jump{margin-left:0}.dek p+p,#tbProg{display:none}.topbar .nm{font-size:18px}.topbar .wrap{gap:4px 14px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px)) 18px;padding:2px max(5vw,16px)}.chips::-webkit-scrollbar{display:none}nav.jump a{padding:6px 13px}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:10px}.pos{display:none}}
@@ -199,7 +224,7 @@ select{width:100%;min-height:44px;font:15px var(--sans);padding:0 10px;border:1p
       <span id="upd"><span class="dot"></span>Se încarcă ediția…</span>
       <span id="srcCount"></span>
       <span class="prog" id="prog" hidden><span class="meter" aria-hidden="true"><i id="progBar"></i></span><span id="progTxt"></span></span>
-      <nav class="jump" aria-label="Secțiuni"><a href="#romania">România <span class="n" id="nRo"></span></a><a href="#lumea">Lumea <span class="n" id="nWo"></span></a><a href="#subiecte">Subiecte <span class="n" id="nTp"></span></a></nav>
+      <nav class="jump" aria-label="Secțiuni"><a href="#romania">România <span class="n" id="nRo"></span></a><a href="#lumea">Lumea <span class="n" id="nWo"></span></a><a href="#subiecte">Subiecte <span class="n" id="nTp"></span></a><button class="btn" id="vbtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Voce: <span id="vname">…</span></span></button></nav>
     </div>
     <div id="stale" class="stale" hidden></div>
   </div>
@@ -246,8 +271,9 @@ select{width:100%;min-height:44px;font:15px var(--sans);padding:0 10px;border:1p
 </footer>
 
 <div class="veil" id="veil" hidden><aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title"></aside></div>
+<div class="veil vveil" id="vveil" hidden><aside class="sheet vp" id="vp" role="dialog" aria-modal="true" aria-labelledby="vp-title"></aside></div>
 
-<div class="player" id="player" hidden role="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-txt"><small id="pl-sub"></small><span id="pl-label"></span></span><button class="rb" id="pl-toggle" type="button" aria-label="Pauză"></button><button class="rb ghost" id="pl-stop" type="button" aria-label="Oprește"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor"/></svg></button></div>
+<div class="player" id="player" hidden role="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-txt"><small id="pl-sub"></small><span id="pl-label"></span></span><button class="rb" id="pl-toggle" type="button" aria-label="Pauză"></button><button class="rb ghost" id="pl-voice" type="button" aria-label="Alege vocea" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><button class="rb ghost" id="pl-stop" type="button" aria-label="Oprește"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor"/></svg></button></div>
 
 <script>
 {
@@ -398,7 +424,7 @@ function openStory(i){
   <div class="audio"><button class="pbtn" data-play="st${i}" id="sh-play" type="button" aria-label="Ascultă rezumatul în română">${ic.play}${ic.pause}</button>
     <div class="ainfo"><b>Ascultă rezumatul</b><span>în română · aprox. ${mins(words(s.title+' '+s.summary)+3)}</span></div>
     <div class="aset"><label id="sh-voice-l" hidden>Voce<select id="sh-voice"></select></label>
-    <label>Viteză<select id="sh-rate">${[0.85,1,1.15,1.3].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${String(r).replace('.',',')}×</option>`).join('')}</select></label></div></div>
+    <label>Viteză<select id="sh-rate">${[0.85,1,1.15,1.3].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${String(r).replace('.',',')}×</option>`).join('')}</select></label><button class="lnk" id="sh-vmore" type="button" aria-haspopup="dialog">Probează toate vocile</button></div></div>
   <div class="sum">${P0.length?P0.map(p=>`<p>${esc(p)}</p>`).join(''):'<p>Rezumatul lipsește pentru această știre. Citește articolul la sursă.</p>'}</div>
   ${s.url?`<div class="acts"><a class="btn solid" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Citește articolul la ${esc(s.source||'sursă')} ${ic.ext}</a><button class="btn" id="sh-copy" type="button">${ic.link}<span>Copiază linkul</span></button></div>`:''}
   <dl class="facts"><dt>Sursa</dt><dd>${esc(s.source)}${s.country?' ('+esc(s.country)+')':''}${when?', publicat '+esc(when)+' ('+esc(ago(s.published))+')':''}</dd>
@@ -416,45 +442,91 @@ async function copyLink(btn){const s=S.list[S.cur],l=btn.querySelector('span');i
   setTimeout(()=>{if(l.isConnected)l.textContent='Copiază linkul'},2500)}
 
 /* ---------- audio ---------- */
-/* Voices: the device's own Romanian voices come first and are the default (native Romanian
-   pronunciation); Claude's voices follow. The choice is kept in localStorage as rp-voice. */
-function devVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ro/i.test(v.lang))}catch(e){return[]}}
-const CLAUDE_VOICES=[['','implicită'],['buttery','catifelată'],['airy','aerată'],['glassy','cristalină'],['rounded','rotundă']];
+/* Voices: Claude's voices (tts capability) and the device's Romanian voices. On Apple devices the
+   page gets only the preinstalled voices: Safari's Web Speech API does not list voices downloaded
+   from Settings, such as an enhanced Ioana. There, when nothing was chosen yet, Claude's voice is the
+   default. The choice is kept in localStorage as rp-voice ('claude:<name>' or 'dev:<voiceURI>'). */
+const betterV=v=>/enhanced|premium|îmbunătăț|imbunatat|neural|natural/i.test(v.name+' '+v.voiceURI);
+const qual=v=>/premium/i.test(v.name+' '+v.voiceURI)?'premium':betterV(v)?'îmbunătățită':/compact/i.test(v.voiceURI)?'standard':'';
+function devVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ro/i.test(v.lang)).sort((a,b)=>betterV(b)-betterV(a))}catch(e){return[]}}
+const isApple=()=>/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)||devVoices().some(v=>/^com\.apple\./i.test(v.voiceURI));
+const CLAUDE_VOICES=[['','Vocea ta din Claude','cea aleasă în setările aplicației Claude'],['buttery','Catifelată','Buttery'],['airy','Aerată','Airy'],['glassy','Cristalină','Glassy'],['rounded','Rotundă','Rounded']];
+const SAMPLE='Bună! Aceasta este Revista presei, citită cu vocea pe care ai ales-o.';
 function voiceList(){
-  const L=devVoices().map(v=>{const n=v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s+[-(].*$/,'');
-    return{id:'dev:'+v.voiceURI,label:(n.length>=3?n:v.name)+' (vocea dispozitivului)'}});
-  if(S.tts)CLAUDE_VOICES.forEach(([v,l])=>L.push({id:'claude:'+v,label:'Claude, '+l}));
-  return L}
+  const L0=devVoices().map(v=>{const n=v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s+[-(].*$/,'').replace(/\s*(enhanced|premium|îmbunătățită)\s*/ig,''),q=qual(v);
+    return{id:'dev:'+v.voiceURI,grp:'dev',good:betterV(v),name:n.length>=3?n:v.name,sub:q?'calitate '+q:'vocea dispozitivului',label:(n.length>=3?n:v.name)+(q?', '+q:'')}});
+  const dev=L0.filter((x,i)=>L0.findIndex(y=>y.label===x.label)===i);
+  const cl=S.tts?CLAUDE_VOICES.map(([v,l,s])=>({id:'claude:'+v,grp:'claude',name:v?'Claude, '+l.toLowerCase():'Claude',sub:s,label:v?'Claude, '+l.toLowerCase():l})):[];
+  return claudeFirst(dev,cl)?[...cl,...dev]:[...dev,...cl]}
+const claudeFirst=(dev,cl)=>cl.length>0&&(!dev.length||(isApple()&&!dev.some(x=>x.good)));
 function curVoice(){const L=voiceList();return L.some(x=>x.id===S.voice)?S.voice:(L[0]?L[0].id:'')}
-function fillVoices(){const sel=$('#sh-voice');if(!sel)return;const L=voiceList(),c=curVoice();
-  sel.innerHTML=L.map(x=>`<option value="${esc(x.id)}"${x.id===c?' selected':''}>${esc(x.label)}</option>`).join('');
-  $('#sh-voice-l').hidden=L.length<2}
+const voiceName=id=>(voiceList().find(x=>x.id===id)||{}).name||'';
+function fillVoices(){const L=voiceList(),c=curVoice(),sel=$('#sh-voice');
+  const opt=x=>`<option value="${esc(x.id)}"${x.id===c?' selected':''}>${esc(x.label)}</option>`,grp=(k,t)=>{const a=L.filter(x=>x.grp===k);return a.length?`<optgroup label="${t}">${a.map(opt).join('')}</optgroup>`:''};
+  if(sel){sel.innerHTML=L[0]&&L[0].grp==='claude'?grp('claude','Claude')+grp('dev','Dispozitivul tău'):grp('dev','Dispozitivul tău')+grp('claude','Claude');$('#sh-voice-l').hidden=L.length<2}
+  $('#vname').textContent=voiceName(c)||'alege';markVP()}
+function refreshVoices(){fillVoices();if(!$('#vveil').hidden)drawVP()}
+function markVP(){if($('#vveil').hidden)return;const c=curVoice(),pv=P.key==='pv'&&P.state!=='idle';
+  document.querySelectorAll('#vp [data-voice]').forEach(b=>{const on=b.dataset.voice===c;b.setAttribute('aria-checked',String(on));b.querySelector('em').textContent=pv&&on?'Se aude…':'Probă ▸'})}
+/* Voice panel: every voice with a one-tap sample, the speed, and why some phone voices are missing. */
+function drawVP(){
+  const L=voiceList(),c=curVoice(),dev=L.filter(x=>x.grp==='dev'),cl=L.filter(x=>x.grp==='claude'),all=(()=>{try{return speechSynthesis.getVoices()}catch(e){return[]}})();
+  const row=x=>`<button class="vopt" type="button" role="radio" aria-checked="${x.id===c}" data-voice="${esc(x.id)}"><span class="vdot" aria-hidden="true"></span><span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></span><em>${P.key==='pv'&&P.state!=='idle'&&x.id===c?'Se aude…':'Probă ▸'}</em></button>`;
+  const apple=isApple()&&!dev.some(x=>x.good)?`<p class="vnote"><b>De ce nu apare Ioana îmbunătățită?</b> Pe iPhone, iPad și Mac, Safari dă paginilor web doar vocile preinstalate, nu și pe cele descărcate din Setări. Aplicația Claude de pe iPhone folosește același motor. E o limită Apple, nu o setare greșită.</p>`:'';
+  const gCl=`<div class="vgrp"><h3>Vocile Claude</h3>${cl.length?`<p>Le citește Claude, iar pagina îi cere pronunție românească. În română, vocile pot suna asemănător între ele.</p><div role="radiogroup" aria-label="Vocile Claude">${cl.map(row).join('')}</div>`:`<p class="vnote">Vocile Claude nu sunt disponibile în această vizualizare${S.ttsOff?': au fost oprite din setările lui Claude pentru această pagină':''}. Deschide revista din aplicația Claude sau de pe claude.ai, cu contul tău.</p>`}</div>`;
+  const gDev=`<div class="vgrp"><h3>Vocile dispozitivului</h3>${apple}${dev.length?`<p>Vocile românești pe care browserul le dă paginilor web.</p><div role="radiogroup" aria-label="Vocile dispozitivului">${dev.map(row).join('')}</div>`:'<p>Browserul nu dă paginii nicio voce românească.</p>'}</div>`;
+  $('#vp').innerHTML=`<div class="sh-top"><b class="vp-k">Audio</b><button class="x" id="vp-close" type="button" aria-label="Închide">×</button></div>
+  <h2 id="vp-title">Vocea revistei</h2>
+  ${claudeFirst(dev,cl)?gCl+gDev:gDev+gCl}
+  <div class="vgrp"><label class="vrate">Viteză<select id="vp-rate">${[0.85,1,1.15,1.3].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${String(r).replace('.',',')}×</option>`).join('')}</select></label></div>
+  <details class="vtech"><summary>Detalii tehnice</summary><p>Vocile Claude: ${S.tts?'disponibile':'indisponibile'}${S.ttsErr?' · ultima eroare: '+esc(S.ttsErr):''}. Voci pe dispozitiv: ${all.length}, dintre care românești: ${devVoices().length}.</p>
+  <ul>${devVoices().map(v=>`<li>${esc(v.name)} · ${esc(v.lang)} · <code>${esc(v.voiceURI)}</code></li>`).join('')}</ul><p><code>${esc(navigator.userAgent)}</code></p></details>`}
+let vpFrom=null;
+function openVP(){vpFrom=document.activeElement;$('#vveil').hidden=false;document.body.classList.add('lock');drawVP();$('#vp').scrollTop=0;$('#vp-close').focus()}
+function closeVP(){if($('#vveil').hidden)return;$('#vveil').hidden=true;if($('#veil').hidden)document.body.classList.remove('lock');if(P.key==='pv')stopAudio();try{vpFrom&&vpFrom.isConnected&&vpFrom.focus()}catch(e){}}
+function setVoice(id){S.voice=id;try{localStorage.setItem('rp-voice',id)}catch(x){}fillVoices()}
+function pickVoice(id){setVoice(id);play([SAMPLE],voiceName(id),'pv','');markVP()}
 function setNow(i){P.now=i;document.querySelectorAll('.story.now').forEach(c=>c.classList.remove('now'));const c=document.querySelector(`.story[data-i="${i}"]`);if(c&&i>=0)c.classList.add('now')}
 function setState(st){P.state=st;const pl=$('#player');pl.hidden=st==='idle';pl.dataset.st=st;
   const t=$('#pl-toggle');t.innerHTML=st==='paused'?ic.play:ic.pause.replace('i-pa','');t.setAttribute('aria-label',st==='paused'?'Continuă':'Pauză');
-  if(st==='idle'){P.key='';setNow(-1)}syncPlay()}
+  if(st==='idle'){P.key='';setNow(-1);markVP()}syncPlay()}
 function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=P.state!=='idle'&&b.dataset.play===P.key;b.setAttribute('aria-pressed',String(on));b.dataset.st=on?P.state:'idle'})}
 /* Section readings: line n0 is the intro, line nK is story K; the player follows along. */
 function secItems(key){return key==='ro'?[S.ro,0]:key==='wo'?[S.wo,S.ro.length]:key==='tp:'+((curTopic()||{}).key)?[S.tp,S.ro.length+S.wo.length]:null}
 function lineStart(id){const m=/^n(\d+)$/.exec(String(id||'')),r=secItems(P.key);if(!m||!r)return;
   const k=+m[1],[items,off]=r,s=items[k-1];if(!s)return;
   $('#pl-sub').textContent='Știrea '+k+' din '+items.length;$('#pl-label').textContent=s.title;setNow(off+k-1)}
+function say(msg,tok){$('#pl-label').textContent=msg;setTimeout(()=>{if(tok===P.tok)setState('idle')},3500)}
 async function play(lines,label,key,sub){
-  stopAudio();const tok=++P.tok;P.key=key;$('#pl-label').textContent=label;$('#pl-sub').textContent=sub;
+  stopAudio();const tok=++P.tok;P.key=key;
   lines=lines.map(t=>t.slice(0,1990)).filter(Boolean);
   const choice=curVoice();
-  if(S.tts&&(choice.startsWith('claude:')||!('speechSynthesis' in window))){P.engine='claude';setState('speaking');
-    const vn=choice.startsWith('claude:')?choice.slice(7):'';
-    try{await S.tts.speak(lines.map((text,n)=>({text,language:'ro',id:'n'+n})),Object.assign({language:'ro',rate:S.rate},vn?{voice:vn}:{}))}
-    catch(e){const c=e&&e.code;if(c==='not_granted'){S.tts=null;checkAudio()}else if(c==='rate_limited'){$('#pl-label').textContent='Prea multe cereri audio. Încearcă peste un minut.';return setTimeout(()=>{if(tok===P.tok)setState('idle')},3000)}}
-    finally{if(tok===P.tok&&P.state!=='idle')setState('idle')}
-  }else if('speechSynthesis' in window){P.engine='dev';
-    const all=devVoices();const v=all.find(x=>'dev:'+x.voiceURI===choice)||all[0]||null;speechSynthesis.cancel();
-    lines.forEach((t,n)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ro-RO';try{if(v)u.voice=v}catch(x){}u.rate=S.rate;
-      u.onstart=()=>{if(tok===P.tok)lineStart('n'+n)};
-      if(n===lines.length-1)u.onend=()=>{if(tok===P.tok)setState('idle')};u.onerror=()=>{if(tok===P.tok)setState('idle')};speechSynthesis.speak(u)});
+  $('#pl-label').textContent=label;$('#pl-sub').textContent=key==='pv'?'Probă de voce':sub+(voiceName(choice)?' · '+voiceName(choice):'');
+  if(S.tts&&(choice.startsWith('claude:')||!('speechSynthesis' in window)))return speakClaude(lines,tok,choice.startsWith('claude:')?choice.slice(7):'');
+  if('speechSynthesis' in window){P.engine='dev';
+    const all=devVoices();const v=all.find(x=>'dev:'+x.voiceURI===choice)||all[0]||null;
+    try{speechSynthesis.cancel();speechSynthesis.resume()}catch(x){}
+    let started=false;
+    const chunk=t=>{const out=[];let c='';for(const s of t.match(/[^.!?…]+[.!?…]*["”»]?\s*/g)||[t]){if(c&&(c+s).length>180){out.push(c);c=''}c+=s}if(c.trim())out.push(c);return out};
+    const parts=[];lines.forEach((t,n)=>chunk(t).forEach((c,k)=>parts.push([c.trim(),n,k===0])));
+    parts.forEach(([t,n,first],j)=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'ro-RO';try{if(v)u.voice=v}catch(x){}u.rate=S.rate;
+      u.onstart=()=>{started=true;if(tok===P.tok&&first)lineStart('n'+n)};
+      if(j===parts.length-1)u.onend=()=>{if(tok===P.tok)setState('idle')};
+      u.onerror=e=>{if(tok===P.tok&&!(e&&(e.error==='interrupted'||e.error==='canceled')))setState('idle')};speechSynthesis.speak(u)});
     setState('speaking');
+    setTimeout(()=>{if(tok!==P.tok||started||P.state!=='speaking')return;try{speechSynthesis.cancel()}catch(x){}
+      if(S.tts)speakClaude(lines,tok,'');
+      else say('Vocea dispozitivului nu răspunde. Încearcă altă voce.',tok)},3000);
   }
+}
+async function speakClaude(lines,tok,vn){P.engine='claude';P.clOn=false;setState('speaking');
+    try{await S.tts.speak(lines.map((text,n)=>({text,language:'ro',id:'n'+n})),Object.assign({language:'ro',rate:S.rate},vn?{voice:vn}:{}))}
+    catch(e){const c=(e&&e.code)||'eroare';if(tok!==P.tok)return;if(c!=='not_granted'&&c!=='rate_limited'&&P.clOn)return setState('idle');S.ttsErr=c;
+      if(c==='not_granted'){S.tts=null;S.ttsOff=true;checkAudio();refreshVoices();return say('Vocile Claude sunt oprite pentru această pagină.',tok)}
+      if(c==='rate_limited')return say('Prea multe cereri audio. Încearcă peste un minut.',tok);
+      if(c==='busy')return say('Claude ascultă acum o dictare. Încearcă după ce termini.',tok);
+      return say('Vocea Claude nu a pornit ('+c+'). Încearcă altă voce.',tok)}
+    if(tok===P.tok&&P.state!=='idle')setState('idle')
 }
 function stopAudio(){P.tok++;try{S.tts&&S.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(P.state!=='idle')setState('idle')}
 function togglePause(){
@@ -474,6 +546,9 @@ function playSection(sec){const t=curTopic(),key=sec==='tp'?'tp:'+(t?t.key:''):s
 document.addEventListener('click',e=>{
   const pb=e.target.closest('[data-sec]');if(pb){playSection(pb.dataset.sec);return}
   const ch=e.target.closest('[data-topic]');if(ch){selectTopic(ch.dataset.topic);return}
+  if(e.target.closest('#vbtn,#pl-voice,#sh-vmore')){openVP();return}
+  if(e.target.id==='vveil'||e.target.closest('#vp-close')){closeVP();return}
+  const vo=e.target.closest('[data-voice]');if(vo){pickVoice(vo.dataset.voice);return}
   const st=e.target.closest('.story');if(st){openStory(+st.dataset.i);return}
   if(e.target.id==='veil'||e.target.closest('#sh-close')){closeStory();return}
   if(e.target.closest('#sh-play')){playStory(S.cur);return}
@@ -484,10 +559,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#pl-stop')){stopAudio()}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='sh-voice'){S.voice=e.target.value;try{localStorage.setItem('rp-voice',S.voice)}catch(x){}
+  if(e.target.id==='sh-voice'){setVoice(e.target.value);
     if(P.state!=='idle'&&P.key==='st'+S.cur){stopAudio();playStory(S.cur)}return}
-  if(e.target.id==='sh-rate'){S.rate=parseFloat(e.target.value)||1;try{localStorage.setItem('rp-rate',String(S.rate))}catch(x){}try{S.tts&&S.tts.setRate&&S.tts.setRate(S.rate)}catch(x){}}});
+  if(e.target.id==='sh-rate'||e.target.id==='vp-rate'){S.rate=parseFloat(e.target.value)||1;try{localStorage.setItem('rp-rate',String(S.rate))}catch(x){}try{S.tts&&S.tts.setRate&&S.tts.setRate(S.rate)}catch(x){}
+    const o=$(e.target.id==='sh-rate'?'#vp-rate':'#sh-rate');if(o)o.value=String(S.rate)}});
 document.addEventListener('keydown',e=>{
+  if(!$('#vveil').hidden){if(e.key==='Escape')closeVP();return}
   const st=e.target.closest&&e.target.closest('.story');
   if(st&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openStory(+st.dataset.i);return}
   if($('#veil').hidden)return;
@@ -500,12 +577,13 @@ try{new IntersectionObserver(([en])=>$('#topbar').classList.toggle('on',!en.isIn
 
 /* ---------- capabilities ---------- */
 checkAudio();
-function cap(name){return new Promise(res=>{let n=0;const go=()=>{if(window.claude&&typeof window.claude.use==='function')Promise.resolve(window.claude.use(name)).then(res,()=>res(null));else if(++n>30)res(null);else setTimeout(go,100)};go()})}
+function cap(name){return new Promise(res=>{let n=0;const go=()=>{if(window.claude&&typeof window.claude.use==='function')Promise.resolve(window.claude.use(name)).then(res,()=>res(null));else if(++n>150)res(null);else setTimeout(go,100)};go()})}
 cap('tts').then(t=>{if(t){S.tts=t;
-  try{t.onState(({state})=>{if(P.state==='idle'||P.engine!=='claude')return;if(state==='paused')setState('paused');else if(state==='speaking')setState('speaking')})}catch(e){}
-  try{t.onLine(({id})=>{if(P.engine==='claude')lineStart(id)})}catch(e){}}
-  checkAudio();fillVoices()});
-try{speechSynthesis.addEventListener('voiceschanged',fillVoices);speechSynthesis.getVoices()}catch(e){}
+  try{t.onState(({state})=>{if(P.state==='idle'||P.engine!=='claude')return;if(state==='speaking')P.clOn=true;if(state==='paused')setState('paused');else if(state==='speaking')setState('speaking')})}catch(e){}
+  try{t.onLine(({id})=>{if(P.engine==='claude'){P.clOn=true;lineStart(id)}})}catch(e){}}
+  checkAudio();refreshVoices()});
+try{speechSynthesis.addEventListener('voiceschanged',refreshVoices);speechSynthesis.getVoices()}catch(e){}
+fillVoices();
 cap('db').then(db=>{
   if(!db){showState('offline');showTopicState('offline');return}
   let tm=setTimeout(()=>showState('slow'),10000);
